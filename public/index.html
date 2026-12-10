@@ -1061,6 +1061,9 @@
   .master-reset-btn { display: inline-flex; align-items: center; gap: 6px; color: #b91c1c; border-color: #fecaca; background: #fef2f2; align-self: flex-end; }
   .undo-reset-btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-end; }
   .undo-reset-btn:disabled { opacity: .45; cursor: default; }
+  .reset-form { margin-top: 12px; padding: 12px; border: 1px solid #fecaca; border-radius: 12px; background: rgba(254,242,242,.5); display: grid; gap: 8px; max-width: 460px; }
+  .reset-opt { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .reset-form input[type=date] { margin-left: 26px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); max-width: 200px; }
   /* class chips: one tap to switch class */
   .class-chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .class-chips::-webkit-scrollbar { display: none; }
@@ -1070,14 +1073,15 @@
   .bottom-nav { display: none; }
   @media (max-width: 760px) {
     body.role-teacher .topbar .navrow { display: none; }
-    .bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
-      background: var(--surface); border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+    /* tabs sit at the top on phones (the bottom edge is left free for the hosting badge and the student sheet) */
+    .bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: sticky; top: 0; z-index: 43;
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 4px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
     .bn-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 0; background: none; color: var(--text-dim); font-size: 11px; font-weight: 700; padding: 6px 2px; border-radius: 10px; }
     .bn-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .bn-btn.active, :root .bn-btn.active { color: #111 !important; background: #f7b500; box-shadow: 0 2px 8px rgba(247,181,0,.45); } /* AIS yellow, same in light and dark */
-    body.role-teacher #app { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
-    body.role-teacher .pick-bar { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
-    body.role-teacher .sidepanel.sheet-open { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+    body.role-teacher #app { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+    body.role-teacher .pick-bar { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+    body.role-teacher .sidepanel.sheet-open { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
     .field-class.has-chips { display: none; }
     .pick { width: 32px; height: 32px; }
     .studentrow { padding: 12px 12px; min-height: 58px; }
@@ -1238,6 +1242,40 @@
   html[dir="rtl"] .tick-help { padding: 10px 12px 10px 34px; } html[dir="rtl"] .tick-help button { right: auto; left: 8px; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tick-info { border-color: #f7b500; color: #f7b500; background: transparent; }
     :root:not([data-theme="light"]) .tick-help { background: rgba(148,163,184,.12); border-color: rgba(148,163,184,.3); } :root:not([data-theme="light"]) .tick-help b { color: #f7b500; } }
+
+  /* admin totals chips */
+  .log-chips { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -4px 0 16px; }
+  .log-chip { display: inline-flex; align-items: baseline; gap: 8px; border: 0; border-radius: 12px; padding: 10px 16px; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  .log-chip b { font-size: 22px; line-height: 1; }
+  .lc-flags { background: #dc2626; } .lc-absences { background: #6b7280; } .lc-skills { background: #f97316; }
+  .log-chip.on { outline: 3px solid #0b2a55; outline-offset: 2px; }
+  .log-chips-hint { font-size: 12px; color: var(--text-dim); }
+  .countbubble.abs { background: #6b7280; color: #fff; } .countbubble.skill { background: #f97316; color: #fff; }
+  .le-row { grid-template-columns: 112px minmax(170px,1.2fr) minmax(150px,1fr) minmax(140px,1fr) minmax(160px,1.4fr) !important; }
+  .le-by b { display: block; font-size: 13.5px; } .le-by span { font-size: 12px; color: var(--text-dim); }
+  .le-note { font-size: 13px; font-style: italic; color: var(--text-dim); }
+  @media (max-width: 860px) { .le-row { grid-template-columns: minmax(0,1fr) !important; } }
+  /* statistics */
+  .st-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .st-lbl { font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-dim); min-width: 46px; }
+  .st-chip, .day-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .st-chip i { width: 16px; height: 0; border-top: 3px solid var(--c); border-radius: 2px; } .st-chip i.dash { border-top-style: dashed; }
+  .st-chip.on { color: var(--text); border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--surface)); }
+  .st-chip:not(.on) i { opacity: .35; }
+  .day-chip.on { background: #0b2a55; border-color: #0b2a55; color: #fff; }
+  .st-svg { width: 100%; height: auto; display: block; margin-top: 10px; overflow: visible; }
+  .st-grid { stroke: var(--border); stroke-width: 1; }
+  .st-ax { font-size: 11px; fill: var(--text-dim); }
+  .st-lab { font-size: 12px; font-weight: 800; }
+  .st-hit { fill: transparent; } .st-hit:hover { fill: rgba(11,42,85,.06); }
+  .st-table { margin-top: 10px; } .st-table summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text-dim); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .day-chip.on { background: #f7b500; border-color: #f7b500; color: #111; } :root:not([data-theme="light"]) .log-chip.on { outline-color: #f7b500; } :root:not([data-theme="light"]) .st-hit:hover { fill: rgba(255,255,255,.06); } }
+
+  .countbubble.abs, .countbubble.skill { cursor: pointer; }
+  .countbubble.skill:hover, .countbubble.abs:hover { filter: brightness(1.1); box-shadow: 0 0 0 3px rgba(249,115,22,.25); }
+  .bd-subhead .type-pill { font-size: 12.5px; }
+  .bd-subject:has(.tp-skill) .bd-note { border-left-color: #f97316; } .bd-subject:has(.tp-abs) .bd-note { border-left-color: #6b7280; }
+  .bd-note.none { font-style: normal; color: var(--text-dim); opacity: .7; }
 </style>
 </head>
 <body>
@@ -1258,7 +1296,7 @@
    years of use.
    ========================================================================= */
 
-const CLASSES = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J','7K','8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L'];
+const CLASSES = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J','7K','8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L','9A','9B','9C','9D','9E','9F','9G','9H','9I','9J','9K'];
 const WEEK_START_POINTS = 100;
 const DEDUCTION_AMOUNT = 5;
 const RECOGNITION_FLOOR = 75;
@@ -2247,9 +2285,9 @@ function renderLogin(app) {
     appHeader('') +
     '<div class="login-wrap"><div class="login-card">' +
       '<h1>Sign in</h1>' +
-      '<p class="sub">Sign in with your school email and password.</p>' +
+      '<p class="sub">Sign in with your school email (…@ais.sch.sa). Your password is your E-number, e.g. 5673.</p>' +
       '<div class="field"><label>Email</label><input id="loginEmail" placeholder="you@ais.sch.sa" value="' + escapeHtml(state.loginEmailDraft || '') + '" oninput="state.loginEmailDraft=this.value"></div>' +
-      '<div class="field"><label>Password</label><input id="loginPin" type="password" placeholder="••••••" onkeydown="if(event.key===\'Enter\')attemptLogin()"></div>' +
+      '<div class="field"><label>Password</label><input id="loginPin" type="password" inputmode="numeric" placeholder="E-number, e.g. 5673" onkeydown="if(event.key===\'Enter\')attemptLogin()"></div>' +
       '<button class="btn primary" onclick="attemptLogin()"' + (state.signingIn ? ' disabled' : '') + '>' + (state.signingIn ? 'Signing in…' : 'Sign in') + '</button>' +
       (state.loginError ? '<div class="error-text">' + escapeHtml(state.loginError) + '</div>' : '') +
       (!hasStaff
@@ -2388,6 +2426,7 @@ const ICONS = {
   down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+  trend: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
   print: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8" rx="1.5"/><path d="M7 13.5h10v7H7z"/></svg>',
   trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4.5a3 3 0 0 0 3.6 3.9M16 6h3.5a3 3 0 0 1-3.6 3.9"/><path d="M12 13v4"/><path d="M8.5 20h7"/><path d="M10 17h4v3h-4z"/></svg>',
   chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8"/><path d="M8 12.5h5"/></svg>',
@@ -2468,7 +2507,7 @@ function renderSidePanel() {
   let noteBlock = '';
   if (state.tPendingCategory) {
     noteBlock = '<div class="noteflag">−' + DEDUCTION_AMOUNT + ' logged for <b>' + escapeHtml(state.tPendingCategory) + '</b>. Add an optional note:</div>' +
-      noteField({ id: 'noteBox', value: state.tNoteDraft, category: state.tPendingCategory, placeholder: 'Tap for quick notes, or type your own', onInput: 'state.tNoteDraft=this.value', pick: 'pickPanelNote' }) +
+      noteField({ id: 'noteBox', value: state.tNoteDraft, category: state.tPendingCategory, placeholder: 'Tap for quick notes, or type your own', onInput: 'state.tNoteDraft=this.value', onBlur: 'noteAutoSave()', pick: 'pickPanelNote' }) +
       '<div class="row" style="margin-top:8px;">' +
         '<button class="btn small primary" onclick="saveNote()">Save note</button>' +
         '<button class="btn small ghost" onclick="dismissNote()" style="color:var(--text-dim);border-color:var(--border);background:var(--surface);">Skip</button>' +
@@ -2488,7 +2527,7 @@ function renderSidePanel() {
   let skillNoteBlock = '';
   if (state.tPendingRecog) {
     skillNoteBlock = '<div class="skill-noteflag"><b>' + escapeHtml(state.tPendingRecog) + '</b> recognised. Add an optional note:</div>' +
-      '<textarea class="note" dir="auto" id="recogNoteBox" placeholder="e.g. explained the method clearly to his group" oninput="state.tRecogNoteDraft=this.value">' + escapeHtml(state.tRecogNoteDraft) + '</textarea>' +
+      '<textarea class="note" dir="auto" id="recogNoteBox" placeholder="e.g. explained the method clearly to his group" oninput="state.tRecogNoteDraft=this.value" onblur="noteAutoSave()">' + escapeHtml(state.tRecogNoteDraft) + '</textarea>' +
       '<div class="row" style="margin-top:8px;">' +
         '<button class="btn small skill-save" onclick="saveRecogNote()">Save note</button>' +
         '<button class="btn small" onclick="dismissRecogNote()">Skip</button>' +
@@ -2583,6 +2622,7 @@ async function commitPendingNotes() {
   if (state.tPendingRecog && state.tRecogNoteDraft.trim()) await saveRecogNote();
 }
 async function saveRecogNote() {
+  if (!state.tPendingRecog) return;
   const weekId = currentWeekId(), label = state.tPendingRecog, note = state.tRecogNoteDraft.trim();
   const ids = state.tPendingRecogTargets || (state.tSelectedStudent ? [state.tSelectedStudent] : []);
   state.tPendingRecog = null; state.tRecogNoteDraft = ''; state.tPendingRecogTargets = null;
@@ -2602,9 +2642,9 @@ async function saveRecogNote() {
 }
 function dismissRecogNote() { state.tPendingRecog = null; state.tRecogNoteDraft = ''; render(); }
 
-function goHome() { state.tView = 'home'; render(); }
-function goReports() { state.tView = 'reports'; render(); }
-function goHallway() { state.tView = 'hallway'; render(); }
+function goHome() { commitPendingNotes(); state.tView = 'home'; render(); }
+function goReports() { commitPendingNotes(); state.tView = 'reports'; render(); }
+function goHallway() { commitPendingNotes(); state.tView = 'hallway'; render(); }
 function backToDashboard() { state.tView = 'dashboard'; render(); }
 
 /** Homepage (teacher "Home" nav item): Top 10 classes by AVERAGE, Needs Intervention,
@@ -2707,6 +2747,7 @@ async function pickCycle(sNumber) {
   toast(first + ' marked absent (−' + DEDUCTION_AMOUNT + ').');
 }
 async function saveNote() {
+  if (!state.tPendingCategory) return;
   const weekId = currentWeekId(), cat = state.tPendingCategory, note = state.tNoteDraft.trim();
   const ids = state.tPendingTargets || (state.tSelectedStudent ? [state.tSelectedStudent] : []);
   state.tPendingCategory = null; state.tNoteDraft = ''; state.tPendingTargets = null;
@@ -2807,6 +2848,17 @@ function noteField(o) {
 }
 function nfSync(ta) { const m = ta.parentNode.querySelector('.nf-menu'); if (m) m.hidden = !!ta.value.trim() || document.activeElement !== ta; }
 function nfHide(ta) { const m = ta.parentNode.querySelector('.nf-menu'); if (m) setTimeout(() => { if (document.activeElement !== ta) m.hidden = true; }, 180); }
+/** Auto-save: a note the teacher typed is saved when they tap anywhere else, switch student, or leave/minimise the app.
+ *  The short wait lets a tap on a quick note or on Save/Skip run first. */
+function noteAutoSave() {
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (a && (a.id === 'noteBox' || a.id === 'recogNoteBox')) return; // still typing
+    if ((state.tPendingCategory && state.tNoteDraft.trim()) || (state.tPendingRecog && state.tRecogNoteDraft.trim())) commitPendingNotes();
+  }, 250);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') commitPendingNotes(); });
+window.addEventListener('pagehide', () => commitPendingNotes());
 function nfPick(btn) {
   const ta = btn.closest('.nf').querySelector('textarea'), text = btn.dataset.en || btn.textContent; // records keep one language (English)
   ta.value = text; btn.parentNode.hidden = true;
@@ -2925,7 +2977,7 @@ function classStarChip(c) {
 /** Students ranked by points, then skills recognitions this week. Level on both = same rank,
  *  listed alphabetically. Only students with at least one skill recognition are included. */
 function computeTopStudents(weekId, n, grade) { return memo('ts:' + weekId + ':' + n + ':' + (grade || ''), () => _computeTopStudents(weekId, n, grade)); }
-/** Students who need intervention never appear in a Top 5. grade ('7' / '8') limits it to one grade. */
+/** Students who need intervention never appear in a Top 5. grade ('7' / '8' / '9') limits it to one grade. */
 function _computeTopStudents(weekId, n, grade) {
   const cut = interventionBelow();
   const list = state.students.filter(st => !grade || gradeOf(st.className) === grade).map(st => {
@@ -3087,7 +3139,7 @@ function renderAdmin(app) {
       '<div class="tabs">' + tabsHtml + '</div>' +
       body +
     '</div>' +
-    renderEditStudentModal() + renderEditStaffModal() + renderReportBreakdownModal() + renderLetterPreview() + renderConcernPreview() + renderLetterView() + renderDisplayPreviewModal();
+    renderEditStudentModal() + renderEditStaffModal() + renderReportBreakdownModal() + renderStuLogModal() + renderLetterPreview() + renderConcernPreview() + renderLetterView() + renderDisplayPreviewModal();
 }
 function setATab(t) { state.aTab = t; render(); }
 
@@ -3206,6 +3258,48 @@ async function removeStudent(id) {
 }
 
 /* ---------------- Staff tab ---------------- */
+/* ---------------- Staff list update (Middle Grades Boys, HR list Nov 2026) ----------------
+   Adds teachers who are missing and brings names, emails, subjects and passwords (E-number digits) in line.
+   Never removes anyone and never changes a person's role (teacher/admin) or classes. */
+const STAFF_LIST = { label: 'Middle Grades Boys staff – HR list Nov 2026 + leadership', staff: [{"id":"E5856","name":"Abdulaziz Khaled Atiq Al-Dosari","email":"a.aldosari@ais.sch.sa","eNumber":"E5856","pin":"5856","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5153","name":"Abdulhamid Abubakar Ali","email":"a.abubaker@ais.sch.sa","eNumber":"E5153","pin":"5153","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5139","name":"Abdullah Abdulrahman Al-Ansari","email":"a.alansary@ais.sch.sa","eNumber":"E5139","pin":"5139","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E6071","name":"Abdulraheem Bello Ibiyemi","email":"a.belloibiyemi@ais.sch.sa","eNumber":"E6071","pin":"6071","subjects":["Science"],"role":"teacher"},{"id":"E5200","name":"Abdulrahim Kabir Ahmed Abdulghani","email":"abdulraheem.k@ais.sch.sa","eNumber":"E5200","pin":"5200","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5133","name":"Abdulrahman Adel Al-Ayadi","email":"a.aleyadi@ais.sch.sa","eNumber":"E5133","pin":"5133","subjects":["Social Studies"],"role":"teacher"},{"id":"E5751","name":"Abdulrahman Hassan Hanafi Ragab","email":"abdurrahman.h@ais.sch.sa","eNumber":"E5751","pin":"5751","subjects":["Science"],"role":"teacher"},{"id":"E5072","name":"Abdulrahman Nasser Abdullah","email":"a.nasser@ais.sch.sa","eNumber":"E5072","pin":"5072","subjects":["Social Studies"],"role":"teacher"},{"id":"E5749","name":"Ahmed Ali Abdulrahman Ali","email":"a.abdulrahman@ais.sch.sa","eNumber":"E5749","pin":"5749","subjects":["English"],"role":"teacher"},{"id":"E6035","name":"Ahmed Fathy Barakat","email":"a.barakat@ais.sch.sa","eNumber":"E6035","pin":"6035","subjects":["English"],"role":"teacher"},{"id":"E4986","name":"Ahmed Mahmoud Amin El-Shahat","email":"a.alshahat@ais.sch.sa","eNumber":"E4986","pin":"4986","subjects":["Physical Education"],"role":"teacher"},{"id":"E5832","name":"Ahmed Saad Ismail Ellbidy","email":"a.ellbidy@ais.sch.sa","eNumber":"E5832","pin":"5832","subjects":["Arabic"],"role":"teacher"},{"id":"E5961","name":"Ahmed Salah Mahran Shehata","email":"a.shehata@ais.sch.sa","eNumber":"E5961","pin":"5961","subjects":["Mathematics"],"role":"teacher"},{"id":"E5130","name":"Ahmed Salem Abdulaziz Shaalan","email":"a.shalan@ais.sch.sa","eNumber":"E5130","pin":"5130","subjects":["Biology"],"role":"teacher"},{"id":"E6097","name":"Alwaleed Abdulrahman Al-Mahbub","email":"a.almahbub@ais.sch.sa","eNumber":"E6097","pin":"6097","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5218","name":"Amr Hassanein","email":"a.hassanain@ais.sch.sa","eNumber":"E5218","pin":"5218","subjects":["English"],"role":"teacher"},{"id":"E5102","name":"Athbi Mubarrad Al-Dhafiri","email":"a.aldhfeeri@ais.sch.sa","eNumber":"E5102","pin":"5102","subjects":["Arabic"],"role":"teacher"},{"id":"E6031","name":"Ehab Ben Habib Al-Zawawi","email":"i.azouaoui@ais.sch.sa","eNumber":"E6031","pin":"6031","subjects":["English"],"role":"teacher"},{"id":"E5226","name":"Ehab Fathy Ismail","email":"e.fathy@ais.sch.sa","eNumber":"E5226","pin":"5226","subjects":["Mathematics"],"role":"teacher"},{"id":"E5225","name":"Hanan Abulhassan","email":"abul.hassan@ais.sch.sa","eNumber":"E5225","pin":"5225","subjects":["English"],"role":"teacher"},{"id":"E6034","name":"Ibrahim Abdullah Mohammed Al-Sanad","email":"i.alsanad@ais.sch.sa","eNumber":"E6034","pin":"6034","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5214","name":"Ibrahim Mahmoud Darwish","email":"i.darwish@ais.sch.sa","eNumber":"E5214","pin":"5214","subjects":["Science"],"role":"teacher"},{"id":"E5811","name":"Izhar Shafi","email":"i.shafi@ais.sch.sa","eNumber":"E5811","pin":"5811","subjects":["CCP"],"role":"teacher"},{"id":"E6030","name":"Karim Jamil Salama","email":"k.salama@ais.sch.sa","eNumber":"E6030","pin":"6030","subjects":["English"],"role":"teacher"},{"id":"E5753","name":"Khaled Yousry Othman Ramadan","email":"khaled.y@ais.sch.sa","eNumber":"E5753","pin":"5753","subjects":["Science"],"role":"teacher"},{"id":"E5108","name":"Mahmoud Hassan El-Sayed Emara","email":"m.emara@ais.sch.sa","eNumber":"E5108","pin":"5108","subjects":["Arabic"],"role":"teacher"},{"id":"E6037","name":"Mahmoud Ibrahim Hussein Salama","email":"m.salama@ais.sch.sa","eNumber":"E6037","pin":"6037","subjects":["English"],"role":"teacher"},{"id":"E5830","name":"Mohamed El-Dardery Mohyeldin","email":"m.mohyeldin@ais.sch.sa","eNumber":"E5830","pin":"5830","subjects":["Mathematics"],"role":"teacher"},{"id":"E5982","name":"Mohammed Abdul Mateen","email":"m.abdulmateen@ais.sch.sa","eNumber":"E5982","pin":"5982","subjects":["CCP"],"role":"teacher"},{"id":"E4982","name":"Mohammed Abdullah Al-Haj","email":"ma.alansary@ais.sch.sa","eNumber":"E4982","pin":"4982","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5124","name":"Mohammed Abdullah Ibrahim","email":"m.ibrahim@ais.sch.sa","eNumber":"E5124","pin":"5124","subjects":["Mathematics"],"role":"teacher"},{"id":"E6069","name":"Mohammed Ahmed Mohammed Abdulkhaleq","email":"mohamed.ahmed@ais.sch.sa","eNumber":"E6069","pin":"6069","subjects":["Physics"],"role":"teacher"},{"id":"E6070","name":"Mohammed Ashraf Salouma","email":"m.saloma@ais.sch.sa","eNumber":"E6070","pin":"6070","subjects":["Chemistry"],"role":"teacher"},{"id":"E5104","name":"Mohammed Aslam Shah","email":"m.shah@ais.sch.sa","eNumber":"E5104","pin":"5104","subjects":["Computer Science"],"role":"teacher"},{"id":"E5092","name":"Mohammed Hamdi Abdulrahman Qaraqaz","email":"m.qarqaz@ais.sch.sa","eNumber":"E5092","pin":"5092","subjects":["English"],"role":"teacher"},{"id":"E6029","name":"Mohammed Hussein Taha Al-Effendi","email":"m.elafandy@ais.sch.sa","eNumber":"E6029","pin":"6029","subjects":["Mathematics"],"role":"teacher"},{"id":"E4987","name":"Mohammed Jamal Abu Khadra","email":"m.aboukhadra@ais.sch.sa","eNumber":"E4987","pin":"4987","subjects":["Mathematics"],"role":"teacher"},{"id":"E5183","name":"Moulay Mohammed Belhaj Mohammed","email":"mouley.m@ais.sch.sa","eNumber":"E5183","pin":"5183","subjects":["Mathematics"],"role":"teacher"},{"id":"E5663","name":"Musa Shaleem Mohammed","email":"m.shaleem@ais.sch.sa","eNumber":"E5663","pin":"5663","subjects":["Islamic Studies (English)"],"role":"teacher"},{"id":"E6057","name":"Radwan Suleiman Ali Ibrahim","email":"rodwan.s@ais.sch.sa","eNumber":"E6057","pin":"6057","subjects":["Chemistry"],"role":"teacher"},{"id":"E5036","name":"Raiyan Anwar","email":"r.anwar@ais.sch.sa","eNumber":"E5036","pin":"5036","subjects":["CCP"],"role":"admin"},{"id":"E5175","name":"Sadiqullah Sharif","email":"sadiqullah.s@ais.sch.sa","eNumber":"E5175","pin":"5175","subjects":["Business Administration","English"],"role":"teacher"},{"id":"E5053","name":"Saeed Abdelmoez Mohammed Shaheen","email":"s.shaheen@ais.sch.sa","eNumber":"E5053","pin":"5053","subjects":["Physical Education"],"role":"teacher"},{"id":"E5704","name":"Saeed Ahmed Rahmat","email":"s.rehmat@ais.sch.sa","eNumber":"E5704","pin":"5704","subjects":["English"],"role":"teacher"},{"id":"E5956","name":"Saeed Hassan Ali Gilani","email":"s.gillani@ais.sch.sa","eNumber":"E5956","pin":"5956","subjects":["Mathematics"],"role":"teacher"},{"id":"E4965","name":"Syed Tauseef Hussaini","email":"s.hussaini@ais.sch.sa","eNumber":"E4965","pin":"4965","subjects":["CCP"],"role":"teacher"},{"id":"E5109","name":"Tarek Shehata Zuhairi","email":"t.zohiry@ais.sch.sa","eNumber":"E5109","pin":"5109","subjects":["Arabic"],"role":"teacher"},{"id":"E5950","name":"Wael Abdulqader Muflih Abdulrahim","email":"w.abdelrahim@ais.sch.sa","eNumber":"E5950","pin":"5950","subjects":["Computer Science"],"role":"teacher"},{"id":"E6085","name":"Yasir Khan","email":"yasir.khan@ais.sch.sa","eNumber":"E6085","pin":"6085","subjects":["Biology"],"role":"teacher"},{"id":"E5181","name":"Marc Leacock","email":"marc.l@ais.sch.sa","eNumber":"E5181","pin":"admin2627","subjects":["Administrative Deputy"],"role":"admin"},{"id":"E5747","name":"Ahmed Al-Ibrahim","email":"a.alibrahim@ais.sch.sa","eNumber":"E5747","pin":"admin2627","subjects":["Stage Director"],"role":"admin"},{"id":"E5105","name":"Hamza Alansary","email":"hamza.alansary@ais.sch.sa","eNumber":"E5105","pin":"admin2627","subjects":["Student Supervisor"],"role":"admin"},{"id":"E5158","name":"Amer Mohammed","email":"amer.mohamed@ais.sch.sa","eNumber":"E5158","pin":"admin2627","subjects":["Student Counsellor"],"role":"admin"}] };
+function staffDiff() {
+  const have = Object.fromEntries(state.staff.map(s => [s.id, s]));
+  const add = [], upd = [];
+  STAFF_LIST.staff.forEach(r => {
+    const cur = have[r.id];
+    if (!cur) { add.push(r); return; }
+    const ch = {};
+    ['name', 'email', 'eNumber', 'pin'].forEach(k => { if (String(cur[k] || '') !== String(r[k])) ch[k] = r[k]; });
+    if ((cur.subjects || []).join('|') !== r.subjects.join('|')) ch.subjects = r.subjects;
+    if (Object.keys(ch).length) upd.push({ id: r.id, ch });
+  });
+  const ids = new Set(STAFF_LIST.staff.map(r => r.id));
+  return { add, upd, notOnList: state.staff.filter(s => !ids.has(s.id) && !STAFF_LIST.staff.some(r => r.email === String(s.email || '').toLowerCase())) };
+}
+function staffUpdateCard() {
+  const d = staffDiff();
+  if (!(d.add.length + d.upd.length)) return '';
+  return '<div class="card roster-card"><h2>Staff list update available</h2>' +
+    '<div class="subtle" style="margin-bottom:10px;">' + escapeHtml(STAFF_LIST.label) + ': <b>' + d.add.length + '</b> staff to add (' + escapeHtml(d.add.map(r => r.name).join(', ') || 'none') + '), <b>' + d.upd.length + '</b> accounts to bring up to date (email, subjects, password = E-number digits). ' +
+      'Roles and classes are not changed and nobody is removed.' + (d.notOnList.length ? ' ' + d.notOnList.length + ' account(s) are not on the HR list (' + escapeHtml(d.notOnList.map(s => s.name).join(', ')) + ') — remove them yourself if they have left.' : '') + '</div>' +
+    '<button class="btn primary" ' + (state.staffBusy ? 'disabled' : '') + ' onclick="applyStaffUpdate()">' + (state.staffBusy ? 'Updating…' : 'Apply staff update') + '</button></div>';
+}
+async function applyStaffUpdate() {
+  const d = staffDiff();
+  if (!(await appDialog({ title: 'Apply staff update?', message: 'Add ' + d.add.length + ' staff (' + d.add.filter(r => r.role === 'admin').length + ' as admin) and update ' + d.upd.length + ' accounts. Teachers sign in with their school email and their E-number digits (e.g. 5673); the leadership admins use the admin password.', okLabel: 'Apply' }))) return;
+  state.staffBusy = true; render();
+  const jobs = d.add.map(r => async () => { // if the account exists after all, keep its role and classes
+    const ref = state.db.doc('staff/' + r.id), base = { name: r.name, email: r.email, eNumber: r.eNumber, pin: r.pin, subjects: r.subjects };
+    const snap = await ref.get().catch(() => null);
+    return snap && snap.exists ? ref.update(base) : ref.set(Object.assign({ role: r.role || 'teacher', classes: ['ALL'] }, base));
+  })
+    .concat(d.upd.map(u => () => state.db.doc('staff/' + u.id).update(u.ch)));
+  const res = await Promise.allSettled(jobs.map(f => f()));
+  state.staffBusy = false;
+  const bad = res.filter(r => r.status === 'rejected').length;
+  toast(bad ? bad + ' changes could not be saved — press Apply again.' : 'Staff updated: ' + d.add.length + ' added, ' + d.upd.length + ' updated.');
+  render();
+}
 function renderStaffTab() {
   const rows = state.staff.slice().sort((a,b) => a.name.localeCompare(b.name))
     .map(s => '<tr><td>' + escapeHtml(s.name) + '</td><td>' + escapeHtml(s.email||'') + '</td><td>' + escapeHtml(s.eNumber||'') + '</td>' +
@@ -3215,13 +3309,11 @@ function renderStaffTab() {
       '<td><button class="btn small" onclick="openEditStaff(\'' + s.id + '\')">Edit</button> ' +
       '<button class="btn small danger" onclick="removeStaff(\'' + s.id + '\')">Remove</button></td></tr>').join('');
 
-  return '<div class="card">' +
+  return staffUpdateCard() + '<div class="card">' +
     '<div class="row" style="justify-content:space-between;margin-bottom:12px;">' +
       '<h2 style="margin:0;">Staff (' + state.staff.length + ')</h2>' +
       '<div class="row">' +
-        '<button class="btn primary" onclick="seedTeachersIfNeeded()"' + (state.seeding ? ' disabled' : '') + '>' +
-          (state.seeding ? 'Loading… ' + state.seedProgress : 'Load Teachers (MG Boys Contacts)') + '</button>' +
-        '<button class="btn small" onclick="openEditStaff(\'new\')">+ Add staff</button>' +
+        '<button class="btn primary" onclick="openEditStaff(\'new\')">+ Add staff</button>' +
       '<button class="btn small" onclick="exportStaffCSV()">Download CSV</button></div>' +
     '</div>' +
     '<div class="subtle" style="margin-bottom:10px;">Teachers sign in with their school email as username and their E-number as password — this is attribution, not secure authentication. Don\'t reuse a sensitive password here.</div>' +
@@ -3233,6 +3325,8 @@ function exportStaffCSV() {
   exportCSV('staff.csv', ['Name','Email','E-Number','Subjects','Classes','Role'], rows);
 }
 function openEditStaff(id) { state.editingStaff = id; render(); }
+/** Typing an E-number on a new account fills in the password (the digits), unless one was typed already. */
+function sfEnumTyped(v) { const p = document.getElementById('sfForm_pin'); if (p && state.editingStaff === 'new' && (!p.value || p.dataset.auto)) { p.value = String(v).replace(/^E/i, '').trim(); p.dataset.auto = '1'; } }
 function closeEditStaff() { state.editingStaff = null; render(); }
 function toggleAllClasses(checked) {
   document.querySelectorAll('.classCheckbox').forEach(cb => { cb.disabled = checked; if (checked) cb.checked = false; });
@@ -3253,14 +3347,14 @@ function renderEditStaffModal() {
     '<h3>' + (isNew ? 'Add staff' : 'Edit staff') + '</h3>' +
     '<div class="field" style="margin-bottom:10px;"><label>Name</label><input id="sfForm_name" value="' + escapeHtml(s.name) + '"></div>' +
     '<div class="field" style="margin-bottom:10px;"><label>Email</label><input id="sfForm_email" value="' + escapeHtml(s.email) + '"></div>' +
-    '<div class="field" style="margin-bottom:10px;"><label>E-Number</label><input id="sfForm_enum" value="' + escapeHtml(s.eNumber) + '"></div>' +
+    '<div class="field" style="margin-bottom:10px;"><label>E-Number</label><input id="sfForm_enum" value="' + escapeHtml(s.eNumber) + '" placeholder="e.g. E5673" oninput="sfEnumTyped(this.value)"></div>' +
     '<div class="field" style="margin-bottom:10px;"><label>Subjects (comma-separated)</label><input id="sfForm_subjects" value="' + escapeHtml(s.subjects.join(', ')) + '" placeholder="e.g. Math, Science"></div>' +
     '<div class="field" style="margin-bottom:10px;"><label>Classes</label>' +
       '<label style="display:block;margin-bottom:6px;font-size:13px;"><input type="checkbox" id="sfForm_allClasses" onchange="toggleAllClasses(this.checked)"' + (allChecked ? ' checked' : '') + '> All classes</label>' +
       '<div>' + classCheckboxes + '</div>' +
     '</div>' +
     '<div class="field" style="margin-bottom:10px;"><label>Role</label><select id="sfForm_role"><option value="teacher"' + (s.role==='teacher'?' selected':'') + '>Teacher</option><option value="admin"' + (s.role==='admin'?' selected':'') + '>Admin</option></select></div>' +
-    '<div class="field" style="margin-bottom:14px;"><label>PIN (login)</label><input id="sfForm_pin" value="' + escapeHtml(s.pin) + '"></div>' +
+    '<div class="field" style="margin-bottom:14px;"><label>Password</label><input id="sfForm_pin" value="' + escapeHtml(s.pin) + '" placeholder="E-number, e.g. 5673"></div>' +
     '<button class="btn primary" onclick="saveStaff(' + (isNew?"'new'":"'"+s.id+"'") + ')">Save</button>' +
   '</div></div>';
 }
@@ -3274,7 +3368,9 @@ async function saveStaff(mode) {
   const role = document.getElementById('sfForm_role').value;
   const pin = document.getElementById('sfForm_pin').value.trim();
   if (!name || !pin) { toast('Name and PIN are required.'); return; }
-  const id = mode === 'new' ? 'staff-' + Date.now() : mode;
+  if (mode === 'new' && email && state.staff.some(x => String(x.email || '').toLowerCase() === email.toLowerCase() && x.role === role)) { toast('There is already a ' + role + ' account with that email.'); return; }
+  const eId = /^E?\d{3,6}$/i.test(eNumber) ? 'E' + eNumber.replace(/^E/i, '') : '';
+  const id = mode === 'new' ? (eId && !state.staff.some(x => x.id === eId) ? eId : 'staff-' + Date.now()) : mode;
   try {
     await state.db.doc('staff/' + id).set({ name, email, eNumber, subjects, classes, role, pin });
     toast('Saved.');
@@ -3360,6 +3456,7 @@ function renderSettingsTab() {
       '</b> and <b id="sevMidHi">' + draft.severity.urgentAbove + '</b> total flags in a week.</div>' +
     '<div class="error-text" id="sevErr" style="display:none;">The Notable number must be lower than the Urgent number.</div>' +
   '</div>' +
+  renderDataResetCard() +
   '<div class="row">' +
     '<button class="btn primary" onclick="saveConfig()">Save Settings</button>' +
     '<button class="btn" onclick="discardConfigDraft()">Discard changes</button>' +
@@ -3849,9 +3946,9 @@ function renderWeeklyRankings() {
     return '<div class="card"><h2>' + r.emoji + ' ' + escapeHtml(r.label) + ' <span class="subtle">top 10</span></h2>' + rows + '</div>';
   }).join('');
   return '<div class="subtle" style="margin:0 4px 10px;">Week of ' + formatWeekLabel(wk) + ' · live</div>' +
-    '<div class="lb-grid">' + classCard('7') + classCard('8') + '</div>' +
+    '<div class="lb-grid">' + classCard('7') + classCard('8') + classCard('9') + '</div>' +
     '<div class="card"><h2>Needs Intervention <span class="subtle">(below ' + interventionBelow() + ' pts)</span></h2>' + bottomRows + '</div>' +
-    '<h2 style="margin:18px 4px 8px;">Skills · top 10 <span class="subtle" style="font-weight:600;">(Grades 7 and 8 together)</span></h2>' +
+    '<h2 style="margin:18px 4px 8px;">Skills · top 10 <span class="subtle" style="font-weight:600;">(all grades together)</span></h2>' +
     '<div class="lb-grid">' + skillCards + '</div>';
 }
 
@@ -3926,17 +4023,27 @@ async function copyMyAis(i) {
 function rGradeOn() { return state.user && state.user.role === 'admin' && state.view === 'admin' ? (state.rGrade || 'ALL') : 'ALL'; }
 function inViewGrade(cls) { const g = rGradeOn(); return g === 'ALL' || gradeOf(cls) === g; }
 function setRGrade(v) { state.rGrade = v; if (state.rClass !== 'ALL' && !inViewGrade(state.rClass)) state.rClass = 'ALL'; if (state.amy_cls && state.amy_cls !== 'ALL' && !inViewGrade(state.amy_cls)) state.amy_cls = 'ALL'; render(); }
-function computeReportData(role) { return memo('rd:' + role + ':' + rGradeOn() + ':' + state.rClass + ':' + state.rSubject + ':' + state.rSort + ':' + reportPeriodLabel(), () => _computeReportData(role)); }
+/** Admin-only filters on All Logs: who gave the entry, and whether to show conduct, skills or both. */
+function rTeacherOn() { return state.user && state.user.role === 'admin' && state.view === 'admin' && state.rTeacher && state.rTeacher !== 'ALL' ? state.rTeacher : ''; }
+function rShowOn() { return state.user && state.user.role === 'admin' && state.view === 'admin' ? (state.rShow || 'both') : 'both'; }
+function allAbsencesCumulative(sNumber) {
+  const doc = state.points[sNumber]; if (!doc || !doc.weeks) return [];
+  let all = []; Object.values(doc.weeks).forEach(w => { if (w.deductions) all = all.concat(w.deductions.filter(d => d.absent)); });
+  return all;
+}
+function computeReportData(role) { return memo('rd:' + role + ':' + rGradeOn() + ':' + rTeacherOn() + ':' + state.rClass + ':' + state.rSubject + ':' + state.rSort + ':' + reportPeriodLabel(), () => _computeReportData(role)); }
 function _computeReportData(role) {
   const isAdmin = role === 'admin';
   const roster = state.students
     .filter(s => inViewGrade(s.className) && (state.rClass === 'ALL' || s.className === state.rClass))
     .sort((a,b) => a.className.localeCompare(b.className) || a.name.localeCompare(b.name));
   const current = conductCategories().map(c => c.label);
+  const tf = rTeacherOn(), subjOk = d => state.rSubject === 'ALL' || d.subject === state.rSubject, tOk = d => !tf || d.teacherId === tf;
   const rows = roster.map(st => {
-    let ded = allDeductionsCumulative(st.id).filter(inReportRange);
-    if (state.rSubject !== 'ALL') ded = ded.filter(d => d.subject === state.rSubject);
-    return { st, ded };
+    const ded = allDeductionsCumulative(st.id).filter(d => inReportRange(d) && subjOk(d) && tOk(d));
+    const skills = allRecognitionsCumulative(st.id).filter(d => inReportRange(d) && subjOk(d) && tOk(d)).length;
+    const absences = allAbsencesCumulative(st.id).filter(d => inReportRange(d) && subjOk(d) && tOk(d) && !d.excused).length;
+    return { st, ded, skills, absences };
   });
   const seen = new Set();
   rows.forEach(r => r.ded.forEach(d => seen.add(d.category)));
@@ -4011,7 +4118,8 @@ function renderReportsBody(role) {
   const vis = k => isAdmin || teacherCanSee(k);
   const eye = k => isAdmin && OPTIONAL_TEACHER_COLS.includes(k) ? colEye(k) : '';
   const hid = k => isAdmin && !teacherCanSee(k) ? ' t-hidden' : '';
-  const cats = R.labels.filter(l => vis('cat:' + l));
+  const showFlags = rShowOn() !== 'skills', showSkills = isAdmin && rShowOn() !== 'conduct';
+  const cats = showFlags ? R.labels.filter(l => vis('cat:' + l)) : [];
   const showIv = isAdmin || teacherCanSee('intervention');
   const catHead = cats.map(l => '<th class="col-cat' + hid('cat:' + l) + '">' + escapeHtml(l) + (R.retired.has(l) ? ' <span class="subtle">(retired)</span>' : '') + eye('cat:' + l) + '</th>').join('');
   const bubble = (n, onclick) => n > 0
@@ -4032,7 +4140,9 @@ function renderReportsBody(role) {
       '</td>';
     }
     return '<tr>' + (vis('class') ? '<td>' + r.st.className + '</td>' : '') + '<td>' + escapeHtml(r.st.name) + '</td>' + (vis('id') ? '<td>' + r.st.id + '</td>' : '') + catCells +
-      (vis('total') ? '<td class="col-total">' + r.total + '</td>' : '') +
+      (vis('total') && showFlags ? '<td class="col-total">' + r.total + '</td>' : '') +
+      (isAdmin && showFlags ? '<td class="col-cat">' + (r.absences ? '<span class="countbubble abs" onclick="openStuLog(\'' + r.st.id + '\',\'absences\')" title="Who recorded these absences">' + r.absences + '</span>' : '<span class="countbubble zero">0</span>') + '</td>' : '') +
+      (showSkills ? '<td class="col-cat">' + (r.skills ? '<span class="countbubble skill" onclick="openStuLog(\'' + r.st.id + '\',\'skills\')" title="Who gave these skills, with notes">' + r.skills + '</span>' : '<span class="countbubble zero">0</span>') + '</td>' : '') +
       (vis('severity') ? '<td class="col-sev"><span class="sev sev-' + r.sev.level + '" title="' + r.weekFlags + ' flag(s) this week">' + r.sev.text + '</span></td>' : '') +
       (vis('subjects') ? '<td class="subtle" style="min-width:170px;">' + (r.subjectStr ? escapeHtml(r.subjectStr) : '—') + '</td>' : '') +
       intervCell + '</tr>';
@@ -4040,7 +4150,9 @@ function renderReportsBody(role) {
   const lead = 1 + (vis('class') ? 1 : 0) + (vis('id') ? 1 : 0);
   const totalsRow = '<tr class="totals-row"><td colspan="' + lead + '">Totals</td>' +
     cats.map(l => '<td class="col-cat">' + R.colTotals[l] + '</td>').join('') +
-    (vis('total') ? '<td class="col-total">' + R.grand + '</td>' : '') + (vis('severity') ? '<td></td>' : '') + (vis('subjects') ? '<td></td>' : '') + (showIv ? '<td></td>' : '') + '</tr>';
+    (vis('total') && showFlags ? '<td class="col-total">' + R.grand + '</td>' : '') +
+    (isAdmin && showFlags ? '<td class="col-cat">' + R.rows.reduce((n, r) => n + r.absences, 0) + '</td>' : '') +
+    (showSkills ? '<td class="col-cat">' + R.rows.reduce((n, r) => n + r.skills, 0) + '</td>' : '') + (vis('severity') ? '<td></td>' : '') + (vis('subjects') ? '<td></td>' : '') + (showIv ? '<td></td>' : '') + '</tr>';
   const sv = severitySettings();
   const summaryView = !isAdmin || state.rView === 'summary'; // teachers: their Weekly record replaces Student Flags
   const weeklyView = isAdmin && state.rView === 'weekly', myaisView = isAdmin && state.rView === 'myais';
@@ -4051,7 +4163,9 @@ function renderReportsBody(role) {
       '<tr>' + (vis('class') ? '<th rowspan="2" class="' + hid('class') + '">Class' + eye('class') + '</th>' : '') + '<th rowspan="2">Student</th>' +
         (vis('id') ? '<th rowspan="2" class="' + hid('id') + '">ID' + eye('id') + '</th>' : '') +
         (cats.length ? '<th colspan="' + cats.length + '" class="flag-head">Behavioural Flag</th>' : '') +
-        (vis('total') ? '<th rowspan="2" class="col-total' + hid('total') + '">Total' + eye('total') + '</th>' : '') +
+        (vis('total') && showFlags ? '<th rowspan="2" class="col-total' + hid('total') + '">Total' + eye('total') + '</th>' : '') +
+        (isAdmin && showFlags ? '<th rowspan="2" class="col-cat">Absent<div class="th-sub">unexcused</div></th>' : '') +
+        (showSkills ? '<th rowspan="2" class="col-cat">Skills</th>' : '') +
         (vis('severity') ? '<th rowspan="2" class="col-sev' + hid('severity') + '" title="Based on this week\'s flags">Severity<div class="th-sub">this week</div>' + eye('severity') + '</th>' : '') +
         (vis('subjects') ? '<th rowspan="2" class="' + hid('subjects') + '">Flagged in (subject · count)' + eye('subjects') + '</th>' : '') +
         (showIv ? '<th rowspan="2" class="' + hid('intervention') + '">Recommended Intervention' + eye('intervention') + '</th>' : '') + '</tr>' +
@@ -4069,23 +4183,229 @@ function renderReportsBody(role) {
           '<div class="subtle" style="margin-bottom:10px;">Which teachers are flagging most, highest first.</div>' +
           flagSummaryTable(R.teachers, R.labels, R.grand, true) + '</div>'
       : '');
+  const skillsView = isAdmin && state.rView === 'skills', statsView = isAdmin && state.rView === 'stats';
+  const logsView = isAdmin && !summaryView && !weeklyView && !skillsView && !statsView, entriesMode = logsView && state.rLogMode === 'entries';
   const fld = (label, html) => '<div class="field"><label>' + label + '</label>' + html + '</div>';
+  const sel = (fn, opts, cur) => '<select onchange="' + fn + '(this.value)">' + opts.map(([v, l]) => '<option value="' + escapeHtml(v) + '"' + (cur === v ? ' selected' : '') + '>' + escapeHtml(l) + '</option>').join('') + '</select>';
   const filters = [];
   if (weeklyView) filters.push(fld('Week', '<select onchange="setAWeek(this.value)">' + getAvailableWeeks().map(w => '<option value="' + w + '"' + (w === state.aWeek ? ' selected' : '') + '>' + formatWeekLabel(w) + (w === currentWeekId() ? ' (current)' : '') + '</option>').join('') + '</select>'));
-  if (isAdmin) filters.push(fld('View', '<select onchange="setRGrade(this.value)">' + [['ALL', 'All (Grades 7 & 8)'], ['7', 'Grade 7'], ['8', 'Grade 8']].map(([v, l]) => '<option value="' + v + '"' + (rGradeOn() === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'));
+  if (isAdmin) filters.push(fld('View', sel('setRGrade', [['ALL', 'All grades'], ['7', 'Grade 7'], ['8', 'Grade 8'], ['9', 'Grade 9']], rGradeOn())));
   if (!weeklyView) { filters.push(fld('Class', '<select onchange="setRClass(this.value)">' + classOptions + '</select>')); filters.push(fld('Subject', '<select onchange="setRSubject(this.value)">' + subjectOptions + '</select>')); }
-  if (isAdmin && !weeklyView) {
-    filters.push(fld('Period', '<select onchange="setRRange(this.value)">' + [['all', 'All time'], ['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['custom', 'Custom dates']]
-      .map(([v, l]) => '<option value="' + v + '"' + ((state.rRange || 'all') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'));
+  if (isAdmin && !weeklyView) filters.push(fld('Given by', sel('setRTeacher', [['ALL', 'All teachers']].concat(reportTeachers()), state.rTeacher || 'ALL')));
+  if (logsView) filters.push(fld('Show', sel('setRShow', [['both', 'Conduct + skills'], ['conduct', 'Behaviour conduct'], ['skills', 'Skills only']], rShowOn())));
+  if (isAdmin && !weeklyView && !statsView) {
+    filters.push(fld('Period', sel('setRRange', [['all', 'All time'], ['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['custom', 'Custom dates']], state.rRange || 'all')));
     if (state.rRange === 'custom') { filters.push(fld('From', '<input type="date" value="' + (state.rFrom || '') + '" onchange="setRDate(\'rFrom\', this.value)">')); filters.push(fld('To', '<input type="date" value="' + (state.rTo || '') + '" onchange="setRDate(\'rTo\', this.value)">')); }
   }
-  if (!summaryView && !weeklyView) filters.push(fld('Order', '<select onchange="setRSort(this.value)"><option value="name"' + (state.rSort === 'severity' ? '' : ' selected') + '>Class &amp; name</option><option value="severity"' + (state.rSort === 'severity' ? ' selected' : '') + '>Severity (most severe first)</option></select>'));
-  const actions = weeklyView ? summaryActions() : '<button class="btn small" onclick="exportReportsXLSX()">⬇ Download Excel report</button>';
-  const sub = isAdmin ? reportsSubnav([['table', 'master', 'Student Flags'], ['summary', 'reports', 'Flags Summary'], ['weekly', 'summary', 'Weekly Summary']],
-    weeklyView ? 'weekly' : summaryView ? 'summary' : 'table', 'setRView') : '';
-  return sub + '<div class="card filter-bar"><div class="filters">' + filters.join('') + '</div><div class="filter-actions">' + actions + '</div></div>' +
-    (weeklyView ? renderSummaryTab() : myaisView ? renderAdminMyAis() : summaryView ? summaryHtml : tableHtml);
+  if (logsView) filters.push(fld('Layout', sel('setRLogMode', [['students', 'By student'], ['entries', 'Every entry (latest first)']], entriesMode ? 'entries' : 'students')));
+  if (logsView && !entriesMode) filters.push(fld('Order', sel('setRSort', [['name', 'Class & name'], ['severity', 'Severity (most severe first)']], state.rSort === 'severity' ? 'severity' : 'name')));
+  if (statsView) statsFilters(filters, fld);
+  const actions = weeklyView ? summaryActions() : statsView ? '' : '<button class="btn small" onclick="exportReportsXLSX()">⬇ Download Excel report</button>';
+  const sub = isAdmin ? reportsSubnav([['table', 'list', 'All Logs'], ['summary', 'reports', 'Flags Summary'], ['skills', 'star', 'Skills Summary'], ['weekly', 'summary', 'Weekly Summary'], ['stats', 'trend', 'Statistics']],
+    weeklyView ? 'weekly' : summaryView ? 'summary' : skillsView ? 'skills' : statsView ? 'stats' : 'table', 'setRView') : '';
+  const chips = isAdmin ? logChips(weeklyView ? { from: state.aWeek, to: isoAddDays(state.aWeek, 6) } : statsView ? statsRange() : null) : '';
+  return sub + '<div class="card filter-bar"><div class="filters">' + filters.join('') + '</div><div class="filter-actions">' + actions + '</div></div>' + chips +
+    (weeklyView ? renderSummaryTab() : myaisView ? renderAdminMyAis() : skillsView ? renderSkillsSummary() : statsView ? renderStatistics() : summaryView ? summaryHtml : entriesMode ? renderLogEntries() : tableHtml);
 }
+/* ============================= ADMIN: ALL LOGS · SKILLS SUMMARY · STATISTICS ============================= */
+function setRTeacher(v) { state.rTeacher = v; render(); }
+function setRShow(v) { state.rShow = v; render(); }
+function setRLogMode(v) { state.rLogMode = v; if (v !== 'entries') state.rLogFirst = null; render(); }
+/** Every behaviour entry and skill in the database (admin adjustments left out). */
+function allEntries() {
+  return memo('allEntries', () => {
+    const out = [];
+    state.students.forEach(st => {
+      const doc = state.points[st.id]; if (!doc || !doc.weeks) return;
+      Object.entries(doc.weeks).forEach(([w, wd]) => {
+        (wd.deductions || []).forEach(e => { if (e.category !== 'Admin Adjustment') out.push({ st, e, kind: 'ded', w }); });
+        (wd.recognitions || []).forEach(e => out.push({ st, e, kind: 'rec', w }));
+      });
+    });
+    return out;
+  });
+}
+function entryType(x) { return x.kind === 'rec' ? 'skills' : x.e.absent ? 'absences' : 'flags'; }
+function reportTeachers() {
+  return memo('rteach', () => {
+    const m = {};
+    allEntries().forEach(x => { if (x.e.teacherId) m[x.e.teacherId] = x.e.teacherName || x.e.teacherId; });
+    state.staff.forEach(s => { if (s.role !== 'admin' && !m[s.id]) m[s.id] = s.name; });
+    return Object.entries(m).sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+  });
+}
+/** The admin's filters (grade, class, subject, given by, show, period), optionally with a fixed date range instead of the Period. */
+function filteredEntries(range) {
+  const tf = rTeacherOn(), show = rShowOn();
+  return allEntries().filter(x => {
+    if (!inViewGrade(x.st.className) || (state.rClass !== 'ALL' && x.st.className !== state.rClass)) return false;
+    if (state.rSubject !== 'ALL' && x.e.subject !== state.rSubject) return false;
+    if (tf && x.e.teacherId !== tf) return false;
+    if (range) { const d = x.e.date || ''; if ((range.from && d < range.from) || (range.to && d > range.to)) return false; }
+    else if (!inReportRange(x.e)) return false;
+    if (show === 'conduct' && x.kind === 'rec') return false;
+    if (show === 'skills' && x.kind !== 'rec') return false;
+    return true;
+  });
+}
+/** Totals at the top of every admin report; tapping one opens Every entry with that type first. */
+function logChips(range) {
+  const list = filteredEntries(range), n = { flags: 0, absences: 0, skills: 0 };
+  list.forEach(x => n[entryType(x)]++);
+  const first = state.rView === 'table' && state.rLogMode === 'entries' ? state.rLogFirst : null;
+  return '<div class="log-chips">' + [['flags', 'Behaviour flags'], ['absences', 'Absences'], ['skills', 'Skills']].map(([k, l]) =>
+    '<button class="log-chip lc-' + k + (first === k ? ' on' : '') + '" onclick="openLogsFirst(\'' + k + '\',' + (range ? '\'' + range.from + '\',\'' + range.to + '\'' : 'null,null') + ')" title="Show these entries first">' +
+      '<b>' + n[k] + '</b><span>' + l + '</span></button>').join('') +
+    '<span class="log-chips-hint">Tap a total to list those entries first</span></div>';
+}
+function openLogsFirst(kind, from, to) {
+  if (from) { state.rRange = 'custom'; state.rFrom = from; state.rTo = to; }
+  state.rView = 'table'; state.rLogMode = 'entries';
+  state.rLogFirst = state.rLogFirst === kind && !from ? null : kind;
+  if (kind === 'skills' && rShowOn() === 'conduct') state.rShow = 'both';
+  if (kind !== 'skills' && rShowOn() === 'skills') state.rShow = 'both';
+  render();
+}
+function renderLogEntries() {
+  let list = filteredEntries().slice().sort((a, b) => String(b.e.time || b.e.date || '').localeCompare(String(a.e.time || a.e.date || '')));
+  const first = state.rLogFirst;
+  if (first) list.sort((a, b) => (entryType(a) === first ? 0 : 1) - (entryType(b) === first ? 0 : 1)); // stable: latest first within each group
+  const shown = list.slice(0, 400);
+  const rows = shown.map(x => {
+    const e = x.e, rk = x.kind === 'rec' ? 'rk-skill' : e.absent ? (e.excused ? 'rk-exc' : 'rk-abs') : 'rk-ded';
+    return '<div class="wr-row wr-bright le-row ' + rk + '">' +
+      '<div class="wr-when"><b>' + fmtDay(e.date) + '</b><span>' + fmtTime(e.time) + '</span></div>' +
+      '<div class="wr-who"><span class="dl-who"><span class="cls-tag">' + x.st.className + '</span><b>' + escapeHtml(x.st.name) + '</b></span><span>' + x.st.id + '</span></div>' +
+      '<div class="wr-what">' + typePill(e) + '</div>' +
+      '<div class="le-by"><b>' + escapeHtml(e.teacherName || '—') + '</b><span>' + escapeHtml(e.subject || '—') + '</span></div>' +
+      '<div class="le-note">' + (e.note ? '“' + escapeHtml(e.note) + '”' : '<span class="subtle">—</span>') + '</div></div>';
+  }).join('');
+  return '<div class="card"><div class="subtle" style="margin-bottom:8px;"><b class="period-tag">Period: ' + reportPeriodLabel() + '</b> ' + list.length + ' entr' + (list.length === 1 ? 'y' : 'ies') +
+      (first ? ', ' + ({ flags: 'behaviour flags', absences: 'absences', skills: 'skills' })[first] + ' first' : ', latest first') + (list.length > shown.length ? ' · showing the latest ' + shown.length : '') + '</div>' +
+    (rows ? '<div class="wr-list"><div class="wr-row le-row wr-headrow"><div>When</div><div>Student</div><div>Entry</div><div>Given by</div><div>Note</div></div>' + rows + '</div>' : '<div class="empty-hint">No entries for these filters.</div>') + '</div>';
+}
+function renderSkillsSummary() {
+  const recs = filteredEntries().filter(x => x.kind === 'rec');
+  const labels = recognitionTypes().map(r => r.label);
+  recs.forEach(x => { if (!labels.includes(x.e.label)) labels.push(x.e.label); });
+  const subj = {}, teach = {};
+  recs.forEach(x => {
+    const sk = x.e.subject || '—', tk = x.e.teacherId || x.e.teacherName || '?';
+    const a = subj[sk] || (subj[sk] = { name: sk, counts: {}, total: 0, students: new Set() });
+    a.counts[x.e.label] = (a.counts[x.e.label] || 0) + 1; a.total++; a.students.add(x.st.id);
+    const t = teach[tk] || (teach[tk] = { name: x.e.teacherName || 'Unknown', subjects: new Set(), counts: {}, total: 0, students: new Set() });
+    t.subjects.add(sk); t.counts[x.e.label] = (t.counts[x.e.label] || 0) + 1; t.total++; t.students.add(x.st.id);
+  });
+  const byTotal = (a, b) => b.total - a.total || a.name.localeCompare(b.name);
+  const heads = labels.map(l => { const r = recognitionTypes().find(t => t.label === l); return (r ? r.emoji + ' ' : '') + l; });
+  const tbl = (items, isT) => items.length ? flagSummaryTable(items, labels, recs.length, isT).replace(/<th>% of all flags<\/th><th>Students flagged<\/th>/, '<th>% of all skills</th><th>Students recognised</th>')
+    .replace(/(<thead><tr><th>[^<]*<\/th>(?:<th>Subject\(s\)<\/th>)?)((?:<th>[^<]*<\/th>){0})/, '$1') : '<div class="subtle">No skills recognised for these filters.</div>';
+  let subjHtml = tbl(Object.values(subj).sort(byTotal), false), teachHtml = tbl(Object.values(teach).sort(byTotal), true);
+  labels.forEach((l, i) => { subjHtml = subjHtml.replace('<th>' + escapeHtml(l) + '</th>', '<th>' + escapeHtml(heads[i]) + '</th>'); teachHtml = teachHtml.replace('<th>' + escapeHtml(l) + '</th>', '<th>' + escapeHtml(heads[i]) + '</th>'); });
+  return '<div class="card"><h2>Skills by Subject</h2><div class="subtle" style="margin-bottom:10px;">Which subjects give the most recognitions, and in which skills. <b class="period-tag">Period: ' + reportPeriodLabel() + '</b></div>' + subjHtml + '</div>' +
+    '<div class="card"><h2>Skills by Teacher</h2><div class="subtle" style="margin-bottom:10px;">Which teachers give the most recognitions, and in which skills.</div>' + teachHtml + '</div>';
+}
+
+/* ---- Statistics: behaviour trends ---- */
+const ST_SERIES = [
+  { key: 'Ready', color: '#2a78d6', dark: '#3987e5' }, { key: 'Respectful', color: '#eb6834', dark: '#d95926' }, { key: 'Safe', color: '#1baf7a', dark: '#199e70' },
+  { key: 'Total', color: '#6250d6', dark: '#9085e9' }, { key: 'Average', color: '#64748b', dark: '#94a3b8', dash: true },
+];
+const ST_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function statsRange() { const to = state.stTo || todayISO(); return { from: state.stFrom || isoAddDays(to, -27), to }; }
+function stDaysOn() { return state.stDays || [0, 1, 2, 3, 4]; }
+function stSeriesOn() { return state.stSeries || ['Ready', 'Respectful', 'Safe']; }
+function setSt(k, v) { state[k] = v; render(); }
+function toggleStDay(d) { let on = stDaysOn().slice(); on = on.includes(d) ? on.filter(x => x !== d) : on.concat(d).sort(); if (!on.length) { toast('Choose at least one day.'); return; } state.stDays = on; render(); }
+function toggleStSeries(k) { let on = stSeriesOn().slice(); on = on.includes(k) ? on.filter(x => x !== k) : on.concat(k); if (!on.length) { toast('Choose at least one line.'); return; } state.stSeries = on; render(); }
+function statsFilters(filters, fld) {
+  const R = statsRange();
+  filters.push(fld('From', '<input type="date" value="' + R.from + '" onchange="setSt(\'stFrom\', this.value)">'));
+  filters.push(fld('To', '<input type="date" value="' + R.to + '" onchange="setSt(\'stTo\', this.value)">'));
+  filters.push(fld('Time from', '<input type="time" value="' + (state.stT1 || '') + '" onchange="setSt(\'stT1\', this.value)">'));
+  filters.push(fld('Time to', '<input type="time" value="' + (state.stT2 || '') + '" onchange="setSt(\'stT2\', this.value)">'));
+  filters.push(fld('Group by', '<select onchange="setSt(\'stGroup\', this.value)">' + [['day', 'Day'], ['week', 'Week']].map(([v, l]) => '<option value="' + v + '"' + ((state.stGroup || 'day') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'));
+}
+function localHM(iso) { const d = new Date(iso); return isNaN(d) ? null : d.getHours() * 60 + d.getMinutes(); }
+function hmOf(v) { if (!v) return null; const [h, m] = v.split(':').map(Number); return h * 60 + (m || 0); }
+/** Behaviour flags inside the Statistics window: dates, chosen weekdays and time of day. */
+function statsFlags() {
+  const R = statsRange(), days = stDaysOn(), t1 = hmOf(state.stT1), t2 = hmOf(state.stT2);
+  return filteredEntries(R).filter(x => {
+    if (x.kind !== 'ded' || x.e.absent) return false;
+    if (!days.includes(new Date((x.e.date || '') + 'T12:00:00').getDay())) return false;
+    if (t1 != null || t2 != null) { const m = localHM(x.e.time); if (m == null || (t1 != null && m < t1) || (t2 != null && m >= t2)) return false; }
+    return true;
+  });
+}
+function svgEsc(s) { return escapeHtml(s); }
+function renderStatistics() {
+  const R = statsRange(), days = stDaysOn(), group = state.stGroup || 'day', flags = statsFlags(), dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  const cats = conductCategories().map(c => c.label);
+  // buckets
+  const buckets = [];
+  if (group === 'week') { for (let w = weekIdFor(new Date(R.from + 'T12:00:00')); w <= R.to; w = isoAddDays(w, 7)) buckets.push({ key: w, label: fmtDay(w).replace(/^\w+,?\s*/, ''), from: w < R.from ? R.from : w, to: isoAddDays(w, 6) }); }
+  else for (let d = R.from; d <= R.to; d = isoAddDays(d, 1)) if (days.includes(new Date(d + 'T12:00:00').getDay())) buckets.push({ key: d, label: fmtDay(d), from: d, to: d });
+  const val = {}; ST_SERIES.forEach(s => { val[s.key] = buckets.map(() => 0); });
+  flags.forEach(x => {
+    const i = buckets.findIndex(b => x.e.date >= b.from && x.e.date <= b.to); if (i < 0) return;
+    if (val[x.e.category]) val[x.e.category][i]++; val.Total[i]++;
+  });
+  buckets.forEach((_, i) => { val.Average[i] = Math.round((val.Ready[i] + val.Respectful[i] + val.Safe[i]) / 3 * 10) / 10; });
+  const on = ST_SERIES.filter(s => stSeriesOn().includes(s.key));
+  const seriesChips = ST_SERIES.map(s => '<button class="st-chip' + (stSeriesOn().includes(s.key) ? ' on' : '') + '" style="--c:' + (dark ? s.dark : s.color) + '" onclick="toggleStSeries(\'' + s.key + '\')"><i' + (s.dash ? ' class="dash"' : '') + '></i>' + (s.key === 'Average' ? 'Average of all' : s.key === 'Total' ? 'All (total)' : s.key) + '</button>').join('');
+  const dayChips = ST_DAYS.map((d, i) => '<button class="day-chip' + (days.includes(i) ? ' on' : '') + '" onclick="toggleStDay(' + i + ')">' + d + '</button>').join('');
+  // line chart
+  const W = 860, H = 300, L = 44, Rp = 92, T = 16, B = 46, iw = W - L - Rp, ih = H - T - B, n = buckets.length;
+  const maxV = Math.max(1, ...on.map(s => Math.max(0, ...val[s.key])));
+  const step = maxV <= 5 ? 1 : maxV <= 10 ? 2 : maxV <= 25 ? 5 : maxV <= 50 ? 10 : Math.ceil(maxV / 5 / 10) * 10, top = Math.ceil(maxV / step) * step;
+  const X = i => L + (n <= 1 ? iw / 2 : i * iw / (n - 1)), Y = v => T + ih - v / top * ih;
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += '<line x1="' + L + '" x2="' + (L + iw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="st-grid"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" class="st-ax" text-anchor="end">' + v + '</text>';
+  const every = Math.max(1, Math.ceil(n / 10));
+  buckets.forEach((b, i) => { if (i % every === 0 || (i === n - 1 && (n - 1) % every >= Math.ceil(every / 2) + 1)) g += '<text x="' + X(i) + '" y="' + (H - B + 18) + '" class="st-ax" text-anchor="middle">' + svgEsc(b.label.replace(/,.*$/, '') + (group === 'day' ? ' ' + b.key.slice(8) : '')) + '</text>'; });
+  const lines = on.map(s => {
+    const c = dark ? s.dark : s.color, pts = val[s.key].map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1));
+    const last = val[s.key][n - 1];
+    return (n > 1 ? '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (s.dash ? ' stroke-dasharray="6 5"' : '') + '/>' : '') +
+      (n <= 40 ? val[s.key].map((v, i) => '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="4" fill="' + c + '" stroke="var(--surface)" stroke-width="2"/>').join('') : '') +
+      '';
+  }).join('');
+  // end-of-line labels, nudged apart so equal values never overlap
+  const labs = n ? on.map(s => ({ s, v: val[s.key][n - 1], y: Y(val[s.key][n - 1]) + 4 })).sort((a, b) => a.y - b.y) : [];
+  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 15) labs[i].y = labs[i - 1].y + 15;
+  const labHtml = labs.map(l => '<text x="' + (X(n - 1) + 10) + '" y="' + l.y + '" class="st-lab" fill="' + (dark ? l.s.dark : l.s.color) + '">' + (l.s.key === 'Average' ? 'Avg' : l.s.key) + ' ' + l.v + '</text>').join('');
+  const hover = buckets.map((b, i) => { const x0 = n <= 1 ? L : X(i) - iw / (n - 1) / 2, wdt = n <= 1 ? iw : iw / (n - 1);
+    return '<rect class="st-hit" x="' + x0 + '" y="' + T + '" width="' + wdt + '" height="' + ih + '"><title>' + svgEsc(b.label + (group === 'week' ? ' (week)' : '')) + '\n' + on.map(s => (s.key === 'Average' ? 'Average' : s.key) + ': ' + val[s.key][i]).join('\n') + '</title></rect>'; }).join('');
+  const line = n ? '<svg class="st-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Behaviour flags over time">' + g + lines + labHtml + hover + '</svg>' : '<div class="empty-hint">No days match these filters.</div>';
+  // weekday + hour bars
+  const byDay = ST_DAYS.map(() => 0), byHour = {};
+  flags.forEach(x => { byDay[new Date(x.e.date + 'T12:00:00').getDay()]++; const m = localHM(x.e.time); if (m != null) { const h = Math.floor(m / 60); byHour[h] = (byHour[h] || 0) + 1; } });
+  const hrs = Object.keys(byHour).map(Number); const h0 = hrs.length ? Math.min(6, ...hrs) : 6, h1 = hrs.length ? Math.max(15, ...hrs) : 15;
+  const bars = (items, title) => {
+    const bw = 520, bh = 200, bl = 30, bb = 34, iwb = bw - bl - 10, ihb = bh - 12 - bb, mx = Math.max(1, ...items.map(i => i.v)), slot = iwb / items.length, w = Math.max(6, Math.min(46, slot - 8));
+    return '<svg class="st-svg" viewBox="0 0 ' + bw + ' ' + bh + '" role="img" aria-label="' + svgEsc(title) + '">' +
+      '<line x1="' + bl + '" x2="' + (bl + iwb) + '" y1="' + (12 + ihb) + '" y2="' + (12 + ihb) + '" class="st-grid"/>' +
+      items.map((it, i) => { const hgt = it.v / mx * ihb, x = bl + i * slot + (slot - w) / 2, y = 12 + ihb - hgt;
+        return (it.v ? '<path d="M' + x + ' ' + (12 + ihb) + 'V' + (y + Math.min(4, hgt)) + 'q0 -' + Math.min(4, hgt) + ' ' + Math.min(4, w / 2) + ' -' + Math.min(4, hgt) + 'H' + (x + w - Math.min(4, w / 2)) + 'q' + Math.min(4, w / 2) + ' 0 ' + Math.min(4, w / 2) + ' ' + Math.min(4, hgt) + 'V' + (12 + ihb) + 'Z" fill="' + (dark ? '#3987e5' : '#2a78d6') + '"/>' : '') +
+          (it.v ? '<text x="' + (x + w / 2) + '" y="' + (y - 4) + '" class="st-ax" text-anchor="middle">' + it.v + '</text>' : '') +
+          '<text x="' + (x + w / 2) + '" y="' + (bh - 12) + '" class="st-ax" text-anchor="middle">' + svgEsc(it.l) + '</text>' +
+          '<rect class="st-hit" x="' + (bl + i * slot) + '" y="12" width="' + slot + '" height="' + ihb + '"><title>' + svgEsc(it.t + ': ' + it.v + ' flag' + (it.v === 1 ? '' : 's')) + '</title></rect>'; }).join('') + '</svg>';
+  };
+  const dayBars = bars(ST_DAYS.map((d, i) => ({ l: d, t: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i], v: byDay[i] })).filter((_, i) => days.includes(i)), 'Flags by weekday');
+  const hourItems = []; for (let h = h0; h <= h1; h++) hourItems.push({ l: (h > 12 ? h - 12 : h) + (h >= 12 ? 'pm' : 'am'), t: String(h).padStart(2, '0') + ':00–' + String(h + 1).padStart(2, '0') + ':00', v: byHour[h] || 0 });
+  const hourBars = bars(hourItems, 'Flags by hour of day');
+  const table = '<details class="st-table"><summary>Data table</summary><div class="scrollx"><table><thead><tr><th>' + (group === 'week' ? 'Week of' : 'Day') + '</th>' + ST_SERIES.map(s => '<th>' + s.key + '</th>').join('') + '</tr></thead><tbody>' +
+    buckets.map((b, i) => '<tr><td>' + svgEsc(b.label) + '</td>' + ST_SERIES.map(s => '<td>' + val[s.key][i] + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></details>';
+  const windowTxt = fmtDay(R.from) + ' – ' + fmtDay(R.to) + ' · ' + (days.length === 7 ? 'every day' : days.map(d => ST_DAYS[d]).join(', ')) + (state.stT1 || state.stT2 ? ' · ' + (state.stT1 || 'start') + '–' + (state.stT2 || 'end') : ' · all day');
+  return '<div class="card"><div class="st-head"><div><h2 style="margin:0;">Behaviour flag trends</h2><div class="subtle">' + flags.length + ' flags · ' + windowTxt + '</div></div></div>' +
+      '<div class="st-row"><span class="st-lbl">Lines</span>' + seriesChips + '</div>' +
+      '<div class="st-row"><span class="st-lbl">Days</span>' + dayChips + '<span class="subtle" style="margin-left:6px;">e.g. only Thu to compare with Sun</span></div>' +
+      line + table + '</div>' +
+    '<div class="lb-grid"><div class="card"><h2>By weekday</h2><div class="subtle" style="margin-bottom:6px;">Start of week vs end of week.</div>' + dayBars + '</div>' +
+      '<div class="card"><h2>By time of day</h2><div class="subtle" style="margin-bottom:6px;">Flags in each hour (uses the time each flag was logged).</div>' + hourBars + '</div></div>';
+}
+
 /** Reports sub-menu, attached under the main Reports button (same look for teachers and admins). */
 function reportsSubnav(items, active, fn, standalone) {
   return '<nav class="subnav' + (standalone ? ' standalone' : '') + '" aria-label="Reports">' + (standalone ? '<span class="subnav-root">' + ICONS.reports + '<span>Reports</span></span><span class="subnav-arrow">›</span>' : '') +
@@ -4099,6 +4419,26 @@ function setRSubject(v) { state.rSubject = v; render(); }
 function openReportBreakdown(sNumber, category) {
   state.reportBreakdownFor = { sNumber, category };
   render();
+}
+/* ---- pop-up: one student's skills (or absences) for the current filters ---- */
+function openStuLog(sNumber, kind) { state.stuLog = { sNumber, kind }; render(); }
+function closeStuLog() { state.stuLog = null; render(); }
+function renderStuLogModal() {
+  const v = state.stuLog; if (!v) return '';
+  const st = state.students.find(x => x.id === v.sNumber); if (!st) return '';
+  const tf = rTeacherOn(), ok = d => inReportRange(d) && (state.rSubject === 'ALL' || d.subject === state.rSubject) && (!tf || d.teacherId === tf);
+  const list = (v.kind === 'skills' ? allRecognitionsCumulative(st.id) : allAbsencesCumulative(st.id).filter(d => !d.excused)).filter(ok)
+    .sort((a, b) => String(b.time || b.date || '').localeCompare(String(a.time || a.date || '')));
+  const groups = {};
+  list.forEach(e => { const k = v.kind === 'skills' ? e.label : 'Absent'; (groups[k] = groups[k] || []).push(e); });
+  const order = v.kind === 'skills' ? recognitionTypes().map(r => r.label).filter(l => groups[l]).concat(Object.keys(groups).filter(l => !recognitionTypes().some(r => r.label === l))) : Object.keys(groups);
+  const body = order.map(k => '<div class="bd-subject"><div class="bd-subhead">' + typePill(v.kind === 'skills' ? { label: k, emoji: (groups[k][0] || {}).emoji } : { absent: true, category: 'Absent' }) + '<span class="countbubble ' + (v.kind === 'skills' ? 'skill' : 'abs') + '">' + groups[k].length + '</span></div>' +
+    groups[k].map(e => '<div class="bd-entry"><div class="bd-meta"><b>' + escapeHtml(e.teacherName || 'Unknown') + '</b> · ' + escapeHtml(e.subject || '—') + ' · ' + escapeHtml(fmtDay(e.date || '')) + (e.time ? ', ' + fmtTime(e.time) : '') + '</div>' +
+      (e.note ? '<div class="bd-note">“' + escapeHtml(e.note) + '”</div>' : '<div class="bd-note none">No note</div>') + '</div>').join('') + '</div>').join('') || '<div class="subtle">Nothing for these filters.</div>';
+  return '<div class="modal-overlay" onclick="if(event.target===this)closeStuLog()"><div class="modal">' +
+    '<button class="btn ghost small close" aria-label="Close" onclick="closeStuLog()">✕</button>' +
+    '<h3>' + (v.kind === 'skills' ? 'Skills' : 'Absences') + ' — ' + escapeHtml(st.name) + '</h3>' +
+    '<div class="subtle" style="margin-bottom:10px;">' + st.className + ' · ' + list.length + ' ' + (v.kind === 'skills' ? 'recognition' : 'unexcused absence') + (list.length === 1 ? '' : 's') + ', ' + (reportRange() ? reportPeriodLabel().toLowerCase() : 'all time') + '. Who gave each one, and their note:</div>' + body + '</div></div>';
 }
 function closeReportBreakdown() { state.reportBreakdownFor = null; render(); }
 function renderReportBreakdownModal() {
@@ -4231,7 +4571,7 @@ function latestReset(weekId) {
   let best = null;
   state.students.forEach(st => {
     const wd = state.points[st.id] && state.points[st.id].weeks && state.points[st.id].weeks[weekId];
-    (wd && wd.resetLog || []).forEach(r => { if (r.batchId && !r.undone && (!best || r.at > best.at)) best = r; });
+    (wd && wd.resetLog || []).forEach(r => { if (r.batchId && !r.undone && r.kind !== 'data' && (!best || r.at > best.at)) best = r; });
   });
   return best;
 }
@@ -4272,6 +4612,117 @@ async function undoLastReset() {
   render();
 }
 
+/* ---- Settings › Reset data: clear every log (deductions, absences, skills, admin changes) up to a date, or all of it.
+   What is removed is kept in each week's resetLog with one batch id, so "Undo last data reset" puts it all back. */
+function entryDay(e) { return String(e.date || e.time || '').slice(0, 10); }
+function latestDataReset() {
+  let best = null;
+  Object.values(state.points).forEach(doc => Object.values((doc && doc.weeks) || {}).forEach(wd =>
+    (wd.resetLog || []).forEach(r => { if (r.kind === 'data' && !r.undone && (!best || r.at > best.at)) best = r; })));
+  return best;
+}
+function renderDataResetCard() {
+  const r = latestDataReset(), f = state.dataReset;
+  const form = !f ? '' :
+    '<div class="reset-form">' +
+      '<label class="reset-opt"><input type="radio" name="drMode" ' + (f.mode === 'until' ? 'checked ' : '') + 'onchange="state.dataReset.mode=\'until\';render()"> Reset everything up to and including</label>' +
+      '<input type="date" id="drDate" value="' + escapeHtml(f.until || todayISO()) + '" max="' + todayISO() + '" ' + (f.mode === 'until' ? '' : 'disabled ') + 'onchange="state.dataReset.until=this.value">' +
+      '<label class="reset-opt"><input type="radio" name="drMode" ' + (f.mode === 'all' ? 'checked ' : '') + 'onchange="state.dataReset.mode=\'all\';render()"> Reset all (every log ever recorded)</label>' +
+      '<div class="row" style="margin-top:10px;">' +
+        '<button class="btn small master-reset-btn" ' + (state.dataResetBusy ? 'disabled' : '') + ' onclick="runDataReset()">' + ICONS.reset + '<span>' + (state.dataResetBusy ? 'Resetting… ' + (state.dataResetProgress || '') : 'Reset now') + '</span></button>' +
+        '<button class="btn small" onclick="state.dataReset=null;render()">Cancel</button>' +
+      '</div>' +
+    '</div>';
+  return '<div class="card">' +
+    '<h2>Reset data</h2>' +
+    '<div class="subtle" style="margin-bottom:10px;">Clears deductions, absences, skills and admin changes, e.g. at the start of a new term. Students, staff and settings are kept, and every student goes back to ' + WEEK_START_POINTS + ' for the weeks cleared. You can undo the last reset.</div>' +
+    '<div class="row">' +
+      (f ? '' : '<button class="btn small master-reset-btn" onclick="state.dataReset={mode:\'until\',until:todayISO()};render()">' + ICONS.reset + '<span>Reset…</span></button>') +
+      '<button class="btn small undo-reset-btn" ' + (r && !state.dataResetBusy ? '' : 'disabled ') + 'onclick="undoDataReset()">' + ICONS.undo + '<span>Undo last data reset' + (r ? ' (' + fmtDay(r.at.slice(0, 10)) + ')' : '') + '</span></button>' +
+    '</div>' + form +
+  '</div>';
+}
+async function runDataReset() {
+  const f = state.dataReset; if (!f) return;
+  const el = document.getElementById('drDate'); if (el) f.until = el.value;
+  if (f.mode === 'until' && !/^\d{4}-\d{2}-\d{2}$/.test(f.until || '')) { toast('Choose a date.'); return; }
+  const hit = e => f.mode === 'all' || (entryDay(e) && entryDay(e) <= f.until);
+  const plan = [];
+  let nDed = 0, nRec = 0;
+  Object.keys(state.points).forEach(id => {
+    const weeks = (state.points[id] && state.points[id].weeks) || {}, upd = {};
+    Object.keys(weeks).forEach(w => {
+      const wd = weeks[w], ded = wd.deductions || [], rec = wd.recognitions || [];
+      const rd = ded.filter(hit), rr = rec.filter(hit);
+      const wasOff = wd.total != null && wd.total !== recomputeTotal(ded.filter(e => !hit(e)));
+      if (!rd.length && !rr.length && !(f.mode === 'all' && wasOff)) return;
+      nDed += rd.length; nRec += rr.length;
+      upd[w] = { rd, rr, keepD: ded.filter(e => !hit(e)), keepR: rec.filter(e => !hit(e)), prev: wd };
+    });
+    if (Object.keys(upd).length) plan.push({ id, upd });
+  });
+  if (!plan.length) { toast('Nothing to reset' + (f.mode === 'all' ? '.' : ' up to ' + fmtDay(f.until) + '.')); return; }
+  const what = f.mode === 'all' ? 'ALL logs ever recorded' : 'all logs up to and including ' + fmtDay(f.until);
+  if (!(await appDialog({ title: 'Reset data?', message: 'This clears ' + what + ': ' + nDed + ' deduction' + (nDed === 1 ? '' : 's') + '/absence' + (nDed === 1 ? '' : 's') + ' and ' + nRec + ' skill' + (nRec === 1 ? '' : 's') + ' for ' + plan.length + ' student' + (plan.length === 1 ? '' : 's') + '. Their weekly points go back to ' + WEEK_START_POINTS + ' (anything logged after the date stays). You can undo this with "Undo last data reset".', okLabel: 'Yes, reset', cancelLabel: 'Cancel', danger: true }))) return;
+  const batchId = 'd' + newEntryId(), at = new Date().toISOString();
+  state.dataResetBusy = true; render();
+  let done = 0;
+  const res = await runInChunks(plan, 20, async p => {
+    const weeks = {};
+    Object.entries(p.upd).forEach(([w, u]) => {
+      const resetLog = (u.prev.resetLog || []).concat([{ by: state.user.name, byId: state.user.id, at, batchId, kind: 'data', mode: f.mode, until: f.mode === 'all' ? null : f.until,
+        previousTotal: u.prev.total == null ? WEEK_START_POINTS : u.prev.total, removed: u.rd, removedRecognitions: u.rr }]);
+      weeks[w] = { total: recomputeTotal(u.keepD), deductions: u.keepD, recognitions: u.keepR, resetLog };
+    });
+    const ok = await writeWeeks(p.id, weeks);
+    done++; state.dataResetProgress = done + '/' + plan.length; if (done % 20 === 0) render();
+    return ok;
+  });
+  state.dataResetBusy = false; state.dataResetProgress = ''; state.dataReset = null;
+  const bad = res.filter(x => !x).length;
+  toast(bad ? bad + ' students could not be reset — press Reset again.' : 'Data reset: ' + nDed + ' deductions and ' + nRec + ' skills cleared.');
+  render();
+}
+async function undoDataReset() {
+  const r = latestDataReset(); if (!r) return;
+  if (!(await appDialog({ title: 'Undo data reset?', message: 'Put back everything cleared by ' + r.by + ' on ' + fmtDay(r.at.slice(0, 10)) + ' (' + (r.until ? 'logs up to ' + fmtDay(r.until) : 'all logs') + ')? Anything logged since is kept.', okLabel: 'Undo reset', cancelLabel: 'Cancel' }))) return;
+  const plan = [];
+  Object.keys(state.points).forEach(id => {
+    const weeks = (state.points[id] && state.points[id].weeks) || {}, upd = {};
+    Object.keys(weeks).forEach(w => {
+      const wd = weeks[w], entry = (wd.resetLog || []).find(x => x.batchId === r.batchId && !x.undone);
+      if (!entry) return;
+      const deductions = (entry.removed || []).concat(wd.deductions || []).sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+      const recognitions = (entry.removedRecognitions || []).concat(wd.recognitions || []).sort((a, b) => String(a.time || a.date || '').localeCompare(String(b.time || b.date || '')));
+      const resetLog = wd.resetLog.map(x => x.batchId === r.batchId ? Object.assign({}, x, { undone: true, undoneBy: state.user.name, undoneAt: new Date().toISOString() }) : x);
+      upd[w] = { total: recomputeTotal(deductions), deductions, recognitions, resetLog };
+    });
+    if (Object.keys(upd).length) plan.push({ id, upd });
+  });
+  state.dataResetBusy = true; render();
+  const res = await runInChunks(plan, 20, p => writeWeeks(p.id, p.upd));
+  state.dataResetBusy = false;
+  toast(res.every(Boolean) ? 'Data reset undone.' : 'Some students could not be restored — press Undo again.');
+  render();
+}
+/** Several weeks of one student in a single save (same rules as writeWeek). */
+function writeWeeks(sNumber, weeksMap) {
+  if (!state.points[sNumber]) state.points[sNumber] = { weeks: {} };
+  state.points[sNumber].weeks = state.points[sNumber].weeks || {};
+  const before = {};
+  Object.entries(weeksMap).forEach(([w, wk]) => { before[w] = state.points[sNumber].weeks[w]; state.points[sNumber].weeks[w] = Object.assign({}, before[w], wk); });
+  _pendingWrites[sNumber] = (_pendingWrites[sNumber] || 0) + 1;
+  const payload = { weeks: weeksMap }, ref = state.db.doc('points/' + sNumber);
+  const run = async () => { try { await ref.update(payload); return true; } catch (e) { console.error(e); return false; } };
+  const p = (_writeChains[sNumber] || Promise.resolve()).then(run).then(ok => {
+    _pendingWrites[sNumber]--;
+    if (!ok) { Object.entries(before).forEach(([w, b]) => { state.points[sNumber].weeks[w] = b; }); render(); }
+    return ok;
+  });
+  _writeChains[sNumber] = p.catch(() => {});
+  return p;
+}
+
 /* ============================= HALLWAY DISPLAY =============================
    A showcase for corridor screens: full-screen slides (The Leaderboard, Skills
    Stars, Most Improved) that auto-advance. Every size inside a slide is in container
@@ -4283,6 +4734,8 @@ const DISP_SLIDES = [
   { name: '⭐ Grade 7 Top 5', fn: () => slideTop5('7') },
   { name: '🏆 Grade 8 Leaderboard', fn: () => slideLeaderboard('8') },
   { name: '⭐ Grade 8 Top 5', fn: () => slideTop5('8') },
+  { name: '🏆 Grade 9 Leaderboard', fn: () => slideLeaderboard('9') },
+  { name: '⭐ Grade 9 Top 5', fn: () => slideTop5('9') },
 ];
 /** Which slides this screen shows (saved on the device), e.g. a Grade 8 teacher can switch Grade 7 off. */
 function dispOn() {
@@ -4427,14 +4880,18 @@ function roundedPolygon(n, cx, cy, R, startDeg, r) {
 }
 const BADGE_OCTAGON = roundedPolygon(8, 50, 50, 52.5, 22.5, 4);
 const BADGE_HEPTAGON = roundedPolygon(7, 50, 53, 49.5, -90, 5);
+const BADGE_NONAGON = roundedPolygon(9, 50, 51.5, 50.5, -90, 4);
+/* Grade 9 badges (nonagon): one colour scheme per class until each class gets its own theme. */
+const G9_COLOURS = { A: ['#0ea5e9', '#0c4a6e'], B: ['#22c55e', '#14532d'], C: ['#f97316', '#7c2d12'], D: ['#a855f7', '#3b0764'], E: ['#ef4444', '#7f1d1d'], F: ['#14b8a6', '#134e4a'],
+  G: ['#eab308', '#713f12'], H: ['#ec4899', '#831843'], I: ['#6366f1', '#1e1b4b'], J: ['#84cc16', '#365314'], K: ['#06b6d4', '#164e63'], L: ['#f43f5e', '#881337'] };
 function classEmblem(cls, extraClass) {
   const u = 'em' + (++_emblemSeq);
   const key = String(cls || '').toUpperCase();
-  const grade = /^[78]/.test(key) ? key[0] : '8'; // badge digit follows the class's grade
-  const letter = key.replace(/^[78]/, '');
+  const grade = /^[789]/.test(key) ? key[0] : '8'; // badge digit follows the class's grade
+  const letter = key.replace(/^[789]/, '');
   const T = (txt, attrs) => '<text x="50" y="62" text-anchor="middle" ' + attrs + '>' + txt + '</text>';
   // Grade 8 badges are octagons, Grade 7 badges heptagons (corners gently rounded).
-  const shape = grade === '7' ? BADGE_HEPTAGON : BADGE_OCTAGON;
+  const shape = grade === '7' ? BADGE_HEPTAGON : grade === '9' ? BADGE_NONAGON : BADGE_OCTAGON; // 7 → heptagon, 8 → octagon, 9 → nonagon
   const clip = '<clipPath id="' + u + 'c"><path d="' + shape + '"/></clipPath>';
   const art8 = {
     A: () => // farm machinery: tractor-tyre tread, furrows, bolted steel letters
@@ -4653,7 +5110,13 @@ function classEmblem(cls, extraClass) {
       '<g transform="translate(80 82) rotate(-35)"><rect x="-8" y="-4" width="16" height="8" rx="2" fill="#a16207"/><rect x="-1.4" y="4" width="2.8" height="13" fill="#78350f"/></g></g>' +
       T(grade + letter, 'font-family="Cormorant Garamond, Playfair Display, Georgia, serif" font-weight="700" font-size="42" fill="url(#' + u + 'au)" y="66"').replace('y="62" ', ''),
   };
-  const art = (grade === '7' ? art7 : art8)[letter];
+  const art9 = l => { const c = G9_COLOURS[l] || ['#64748b', '#1e293b']; return () =>
+    '<defs>' + clip + '<linearGradient id="' + u + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
+    '<g clip-path="url(#' + u + 'c)"><rect width="100" height="100" fill="url(#' + u + 'g)"/>' +
+    '<g fill="none" stroke="#fff" opacity=".16">' + [16, 28, 40].map(r => '<circle cx="50" cy="52" r="' + r + '" stroke-width="2"/>').join('') + '</g>' +
+    '<path d="M-10 30 L30 -10 M70 110 L110 70" stroke="#fff" stroke-width="10" opacity=".12"/></g>' +
+    T(grade + l, 'font-family="Outfit, sans-serif" font-weight="900" font-size="38" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1.2" paint-order="stroke"'); };
+  const art = grade === '9' ? art9(letter) : (grade === '7' ? art7 : art8)[letter];
   const body = art ? art()
     : '<defs>' + clip + '<linearGradient id="' + u + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>' +
       '<g clip-path="url(#' + u + 'c)"><rect width="100" height="100" fill="url(#' + u + 'g)"/></g>' +
@@ -4719,7 +5182,7 @@ function podMedal(rank) {
 }
 function slideLeaderboard(grade) {
   const top = dispChampions(grade), title = grade ? 'Grade ' + grade + ' Leaderboard' : 'The Leaderboard';
-  const head = dispHeader(state.disp.theme === 'genz' ? '🏆 ' + title : title, dispWeekKicker(grade ? 'GRADE ' + grade + ' CLASS RANKINGS' : 'CLASS RANKINGS · GRADES 7 & 8'));
+  const head = dispHeader(state.disp.theme === 'genz' ? '🏆 ' + title : title, dispWeekKicker(grade ? 'GRADE ' + grade + ' CLASS RANKINGS' : 'CLASS RANKINGS · ALL GRADES'));
   if (!top.length) return head + '<div class="d-empty">The race starts now — every class is on 100! 🚀</div>';
   const tied = top.filter(c => c.rank === 1).length;
   const podiumOrder = [1, 0, 2].filter(i => top[i]);
@@ -5641,7 +6104,7 @@ function letterBtn(sNumber) {
 const AR = {
   'AIS Middle Grades - Boys': 'مدارس الرواد العالمية - المرحلة المتوسطة (بنين)', 'Behaviour Management System': 'نظام إدارة السلوك',
   'Class Deck': 'لوحة الصف', 'Home': 'الرئيسية', 'Reports': 'التقارير', 'Hallway': 'شاشة الممر', 'Sign out': 'تسجيل الخروج', 'Sign in': 'تسجيل الدخول',
-  'Sign in with your school email and password.': 'سجّل الدخول ببريدك المدرسي وكلمة المرور.', 'Email': 'البريد الإلكتروني', 'Password': 'كلمة المرور',
+  'Sign in with your school email and password.': 'سجّل الدخول ببريدك المدرسي وكلمة المرور.', 'Sign in with your school email (…@ais.sch.sa). Your password is your E-number, e.g. 5673.': 'سجّل الدخول ببريدك المدرسي (…@ais.sch.sa). كلمة المرور هي رقمك الوظيفي (E)، مثل 5673.', 'E-number, e.g. 5673': 'الرقم الوظيفي، مثل 5673', 'Incorrect password — use your E-number, e.g. 5673.': 'كلمة المرور غير صحيحة — استخدم رقمك الوظيفي، مثل 5673.', 'Grade 9 Leaderboard': 'ترتيب الصف 9', 'Grade 9 Top 5': 'أفضل 5 في الصف 9', 'Email': 'البريد الإلكتروني', 'Password': 'كلمة المرور',
   'Signing in…': 'جارٍ تسجيل الدخول…',
   "Note: this login is for attribution only (so we know who logged what) — it is not secure, encrypted authentication. Don't use it to protect sensitive information.":
     'ملاحظة: تسجيل الدخول هذا لمعرفة من سجّل كل إدخال فقط، وليس وسيلة حماية مشفّرة. لا تستخدمه لحماية معلومات حساسة.',
@@ -5779,7 +6242,7 @@ Object.assign(AR, {
   'Log a deduction, absence or skill straight from here. It is saved with the day it happened.': 'سجّل خصمًا أو غيابًا أو مهارة من هنا مباشرة. يُحفظ بتاريخ اليوم الذي حدث فيه.',
   'MyAIS Reports · whole school': 'تقارير MyAIS · المدرسة كاملة', 'Print': 'طباعة', 'All classes': 'جميع الصفوف',
   'MyAIS reports · needs intervention': 'تقارير MyAIS · بحاجة إلى تدخل', 'Copy for MyAIS': 'نسخ إلى MyAIS', 'Download PDF': 'تحميل PDF', 'Close': 'إغلاق',
-  'View': 'العرض', 'All (Grades 7 & 8)': 'الكل (الصف 7 و 8)', 'Grade 7': 'الصف 7', 'Grade 8': 'الصف 8', '● Showing': '● معروض', '○ Hidden': '○ مخفي',
+  'View': 'العرض', 'All (Grades 7 & 8)': 'الكل (الصف 7 و 8)', 'All grades': 'كل الصفوف', 'Grade 7': 'الصف 7', 'Grade 8': 'الصف 8', 'Grade 9': 'الصف 9', '● Showing': '● معروض', '○ Hidden': '○ مخفي',
   'Student Flags': 'ملاحظات الطلاب', 'Weekly Summary': 'الملخص الأسبوعي', 'Download CSV': 'تحميل CSV',
   'Print letter': 'طباعة الخطاب', 'PDF letter': 'خطاب PDF', 'Print all letters': 'طباعة كل الخطابات', 'PDF of all letters': 'PDF لكل الخطابات',
   'Letter preview': 'معاينة الخطاب', 'Print / Save as PDF': 'طباعة / حفظ PDF', 'Back': 'رجوع',
@@ -5789,6 +6252,11 @@ Object.assign(AR, {
   'to select several students, then press a deduction or skill button for all of them (the ticks clear afterwards).': 'لاختيار عدة طلاب، ثم اضغط زر الخصم أو المهارة لهم جميعًا (تُزال العلامات بعد ذلك).',
   'to record a student as absent.': 'لتسجيل الطالب غائبًا.', 'Done': 'تم',
   'Ticks cleared. Add a note, tap the same button again to undo, or tick new students.': 'أُزيلت العلامات. أضف ملاحظة، أو اضغط الزر نفسه مرة أخرى للتراجع، أو اختر طلابًا جددًا.',
+  'All Logs': 'جميع السجلات', 'Skills Summary': 'ملخص المهارات', 'Statistics': 'الإحصائيات', 'Given by': 'بواسطة', 'All teachers': 'جميع المعلمين', 'Show': 'العرض',
+  'Conduct + skills': 'السلوك + المهارات', 'Behaviour conduct': 'السلوك', 'Skills only': 'المهارات فقط', 'Layout': 'التخطيط', 'By student': 'حسب الطالب', 'Every entry (latest first)': 'كل الإدخالات (الأحدث أولًا)',
+  'Behaviour flags': 'الملاحظات السلوكية', 'Tap a total to list those entries first': 'اضغط على المجموع لعرض تلك الإدخالات أولًا', 'Skills by Subject': 'المهارات حسب المادة', 'Skills by Teacher': 'المهارات حسب المعلم',
+  'Behaviour flag trends': 'اتجاهات الملاحظات السلوكية', 'By weekday': 'حسب يوم الأسبوع', 'By time of day': 'حسب وقت اليوم', 'Time from': 'من الساعة', 'Time to': 'إلى الساعة', 'Group by': 'التجميع', 'Day': 'يوم', 'Week': 'أسبوع',
+  'Lines': 'الخطوط', 'Days': 'الأيام', 'All (total)': 'الكل (المجموع)', 'Average of all': 'متوسط الكل', 'Data table': 'جدول البيانات', 'Given by ': 'بواسطة', 'Absent': 'غائب', 'unexcused': 'بدون عذر',
   'flag': 'ملاحظة', 'flags': 'ملاحظات', 'absence': 'غياب', 'absences': 'غياب', 'skill': 'مهارة', 'skills': 'مهارات',
   'You can edit, remove or add entries until': 'يمكنك التعديل أو الحذف أو الإضافة حتى', ', when scores are locked for the week.': '، حيث تُقفل نتائج الأسبوع.',
   "This week's scores are final. Ask an admin if something needs changing.": 'نتائج هذا الأسبوع نهائية. اطلب من المشرف إن احتاج شيء إلى تعديل.',

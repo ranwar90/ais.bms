@@ -80,7 +80,10 @@ const stripPins = docs => Object.fromEntries(Object.entries(docs).map(([id, d]) 
 
 async function handleLogin(req, store, secret) {
   let body; try { body = await req.json(); } catch (e) { return json({ error: "Bad JSON" }, 400); }
-  const email = String(body.email || "").trim().toLowerCase(), pin = String(body.pin || "").trim();
+  // Forgiving match: ignores capitals, spaces and invisible characters (phone keyboards / copy-paste),
+  // and accepts the E-number (or the part before @) in place of the full email.
+  const clean = v => String(v == null ? "" : v).normalize("NFKC").replace(/[\s\u00A0\u200B-\u200D\u2060\uFEFF]/g, "").toLowerCase();
+  const email = clean(body.email), pin = clean(body.pin);
   if (!email || !pin) return json({ error: "Enter your email and password." }, 400);
   await new Promise(r => setTimeout(r, 250)); // slows down password guessing
   const builtIn = [
@@ -88,16 +91,23 @@ async function handleLogin(req, store, secret) {
     { user: env("TEST_TEACHER_USER", "testteacher2627"), pass: env("TEST_TEACHER_PASSWORD", "2627"), sessionId: "MASTER_TEACHER", role: "teacher" },
   ];
   for (const b of builtIn) {
-    if (b.user && b.pass && b.user.toLowerCase() !== "off" && email === b.user.toLowerCase() && pin === b.pass)
+    if (b.user && b.pass && clean(b.user) !== "off" && email === clean(b.user) && pin === clean(b.pass))
       return json({ token: sign({ sid: b.sessionId, role: b.role, exp: Date.now() + TOKEN_DAYS * 864e5 }, secret), sessionId: b.sessionId, role: b.role });
   }
   await ensureSeeded(store);
   const res = await store.getWithMetadata("staff", { type: "json" });
   const staff = Object.entries(norm(res && res.data).docs).map(([id, s]) => ({ id, ...s }));
-  const byEmail = staff.filter(s => String(s.email || "").trim().toLowerCase() === email);
-  if (!byEmail.length) return json({ error: "No account found for that email." }, 401);
-  const ok = byEmail.filter(s => s.pin && String(s.pin).toLowerCase() === pin.toLowerCase());
-  if (!ok.length) return json({ error: "Incorrect password." }, 401);
+  const byEmail = staff.filter(s => {
+    const e = clean(s.email);
+    return e === email || (email.indexOf("@") < 0 && (clean(s.eNumber) === email || e.split("@")[0] === email));
+  });
+  if (!byEmail.length) return json({ error: "No account found for that email. Check the spelling, or type your E-number instead." }, 401);
+  // Password = the E-number digits (e.g. 5673); "E5673" is accepted too. The E-number of any record with
+  // this email works, and someone with both an admin and a teacher record signs in as admin.
+  const pw = v => clean(v).replace(/^e(?=\d)/, "");
+  const match = s => [s.pin, s.eNumber, /^e\d+$/i.test(String(s.id)) ? s.id : ""].some(v => v && pw(v) === pw(pin));
+  const ok = pin && byEmail.some(match) ? byEmail : [];
+  if (!ok.length) return json({ error: "Incorrect password. Your password is your E-number, e.g. 5673." }, 401);
   const found = ok.find(s => s.role === "admin") || ok[0];
   const role = found.role === "admin" ? "admin" : "teacher";
   return json({ token: sign({ sid: found.id, role, exp: Date.now() + TOKEN_DAYS * 864e5 }, secret), sessionId: found.id, role });

@@ -21,27 +21,26 @@ Al-Rowad International Schools · 100-point weekly retention system, 4C Skills R
 - Teachers can log behaviour and skills, and view everything. Only admins can change students, staff or Settings
   (enforced by the server, not just hidden in the page).
 
-## One required setting: `ACCESS_KEY`
+## No settings needed
 
-`ACCESS_KEY` is now a **hidden server secret** that nobody types in. The server uses it to sign everyone's sign-in pass.
+There is **no access key**. Staff open the link and sign in with their school email and E-number.
+The server creates its own private key on first run and keeps it with the data, so there is nothing to configure.
 
-- Netlify → your site → **Environment variables** → `ACCESS_KEY` = any long random text (keep the one you already set).
-- Changing it later signs every device out (useful if a phone is lost). Redeploy after changing it.
+*Optional:* to sign every device out (e.g. a lost phone), add an environment variable `ACCESS_KEY` with any
+long random text and redeploy; changing it again later signs everyone out again.
 
 ## Deploy
 
 Netlify **Drop (drag-and-drop) will not work**: the server part has to be built. Use either:
 
 **GitHub (no terminal):** upload the *contents* of this folder to a private GitHub repo → in Netlify, Project
-configuration → Build & deploy → Link repository → pick the repo, leave the build command empty → set
-`ACCESS_KEY` (above) → Deploys → Trigger deploy.
+configuration → Build & deploy → Link repository → pick the repo, leave the build command empty → Deploys → Trigger deploy.
 
 **Command line (needs Node.js):**
 ```
 npm install
 npx netlify-cli login
 npx netlify-cli link            (choose your existing site, e.g. aisbms-mg)
-npx netlify-cli env:set ACCESS_KEY "a-long-random-secret"
 npx netlify-cli deploy --build --prod
 ```
 
@@ -54,6 +53,32 @@ stored data, that data is kept: the seed file only ever fills an empty store, so
 - **Change them before going live** with environment variables (then redeploy):
   `MASTER_ADMIN_USER`, `MASTER_ADMIN_PASSWORD`, `TEST_TEACHER_USER`, `TEST_TEACHER_PASSWORD`.
   To switch the test teacher off completely, set `TEST_TEACHER_USER` to `off`.
+
+## Teacher tools (Class Deck)
+
+- **Undo:** the faint grey arrow next to a student undoes your own most recent entry for him today (deduction or skill);
+  press again to go further back. It never touches other teachers' entries or earlier days.
+- **Group entries:** tick several students, tap **Log for group** (on phones), then one value or skill applies to all of them,
+  with one optional note for the group. Students already logged for that value today are skipped.
+- **Tap to close:** tapping an empty part of a panel closes it (the Skills card slides down; on phones the student panel closes).
+- **Arabic:** the globe button (top right) switches the whole interface to Arabic, right-to-left. Student names stay in
+  English until an Arabic-name column is added. Notes can be typed in Arabic. Hallway slides and PDF letters stay in English.
+
+## Admin: which report columns teachers see
+
+Reports → Student Flags: click the **glasses** icon on a column to show or hide it in the teachers' reports.
+Everything is visible to teachers by default except Recommended Intervention.
+
+## Admin: report period
+
+Reports → **Period**: All time, This week, Last week, This month, or Custom dates. It applies to Student Flags,
+Flags Summary, Recommended Intervention and the Excel report. Nothing is deleted; it only changes what is counted.
+Teachers' reports always show all time. (The Severity column always uses this week.)
+
+## Leaderboard arrows
+
+Monday–Saturday: each class's rank compared with the end of yesterday. Sunday: compared with one hour earlier,
+so arrows show live movement in the first lessons of the week; no arrows while every class is still level.
 
 ## Parent recognition letters (admin)
 
@@ -70,9 +95,10 @@ no longer count in Reports or the Excel file.
 ## Good to know
 
 - Staff E-numbers act as passwords. Anyone who knows a colleague's email and E-number can sign in as them.
-- Other teachers' changes appear within ~15 seconds (instantly for your own). Simultaneous saves are merged safely.
+- Other teachers' changes appear within about a minute, or straight away when you switch back to the tab (your own save instantly). Simultaneous saves are merged safely.
 - The claude.ai version is separate and does not sync. Once this site is live, move everyone to it.
 - Backups: download the Excel report weekly (Reports → Download Excel report). Live data is in Netlify Blobs,
   store `g8-discipline-tracker`.
-- Each open device checks for updates every 15 s while visible. Keep an eye on Usage in Netlify if you run
-  hallway screens all day.
+- Each open device checks for updates every 60 s while visible (hallway displays every 2 min), and not at all
+  when the tab is in the background or on the sign-in screen. Each check downloads only records that changed
+  (about 1 KB after a typical change), and group entries are saved in one request, to keep Netlify usage low.
