@@ -1061,6 +1061,62 @@
   .master-reset-btn { display: inline-flex; align-items: center; gap: 6px; color: #b91c1c; border-color: #fecaca; background: #fef2f2; align-self: flex-end; }
   .undo-reset-btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-end; }
   .undo-reset-btn:disabled { opacity: .45; cursor: default; }
+  .settle-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #b91c1c; background: #dc2626; color: #fff; font-weight: 800; border-radius: 999px; padding: 6px 12px; min-height: 32px; box-sizing: border-box; cursor: pointer; font-size: 13px; box-shadow: 0 2px 6px rgba(220,38,38,.25); }
+  .settle-btn:hover { background: #b91c1c; }
+  .settle-btn:focus-visible { outline: 3px solid #fca5a5; outline-offset: 2px; }
+  .settle-ico { width: 18px; height: 18px; flex: none; display: block; }
+  .settle-pop { position: fixed; z-index: 260; right: 18px; top: 90px; width: 300px; background: var(--surface); color: var(--text); border: 2px solid #7c3aed; border-radius: 16px; padding: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+  .settle-pop.running { border-color: #dc2626; }
+  .settle-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .settle-top span { color: var(--muted, #64748b); }
+  .settle-clock small { font-size: .5em; opacity: .75; }
+  .settle-rank .rankrow b { font-variant-numeric: tabular-nums; }
+  .settle-rank .best { background: #ecfdf5; border-radius: 8px; }
+  .settle-clock { font: 800 56px/1.05 Outfit, Inter, sans-serif; text-align: center; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .settle-pop.running .settle-clock { color: #dc2626; }
+  .settle-pop.running.in-grace { border-color: #16a34a; }
+  .settle-pop.running.in-grace .settle-clock { color: #16a34a; }
+  .settle-sub { font-size: 13px; text-align: center; color: var(--muted, #64748b); margin-bottom: 10px; }
+  .settle-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .settle-stop { background: #dc2626 !important; color: #fff !important; border-color: #dc2626 !important; font-size: 18px; padding: 10px 26px; font-weight: 800; }
+  .settle-note { width: 100%; margin-bottom: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 15px; }
+  .settle-chip { display: inline-block; background: #ede9fe; color: #5b21b6; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 800; margin-left: 4px; }
+  .avg-split { font-size: 11px; line-height: 1.25; color: var(--muted, #64748b); margin-left: 6px; }
+  .avg-split b { color: #7c3aed; }
+  .settle-table td, .settle-table th { text-align: center; }
+  .settle-table td:first-child, .settle-table th:first-child { text-align: left; }
+  .settle-minus { color: #7c3aed; font-weight: 800; }
+  .wr-row.rk-settle { border-left: 5px solid #7c3aed; }
+  .sd-click { cursor: pointer; }
+  .sd-click:hover { background: rgba(124,58,237,.08); }
+  .settle-detail { max-width: 560px; }
+  .settle-detail h4 { margin: 14px 0 6px; font-size: 14px; }
+  .sd-total { background: #f5f3ff; color: #3b0764; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .sd-row { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .sd-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+  .sd-top span { color: var(--muted, #64748b); }
+  .sd-bar { height: 8px; background: #ede9fe; border-radius: 99px; margin: 6px 0 4px; overflow: hidden; }
+  .sd-bar i { display: block; height: 100%; background: #7c3aed; border-radius: 99px; }
+  .settle-none { padding: 12px 16px; color: var(--muted, #64748b); }
+  .dept-table td, .dept-table th { text-align: center; } .dept-table td:first-child, .dept-table th:first-child { text-align: left; }
+  .log-chip.lc-settle { background: #7c3aed; color: #fff; }
+  .hod-tag { display: inline-block; background: #ccfbf1; color: #0f766e; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 800; margin-left: 6px; }
+  .tp-settle { background: #ede9fe; color: #5b21b6; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 13px; display: inline-block; }
+  @media (max-width: 640px) { .settle-pop { left: 10px; right: 10px; width: auto; top: auto; bottom: 74px; } .settle-btn span { display: none; } .settle-btn { padding: 6px 11px; } }
+  .studentrow { position: relative; overflow: hidden; }
+  .studentrow .name-line { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+  .studentrow .name { cursor: pointer; text-decoration: none !important; }
+  .rec-icon { flex: none; width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--muted, #64748b); display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
+  .rec-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rec-icon:hover { color: #2563eb; border-color: #2563eb; }
+  .swipe-abs { position: absolute; left: 0; top: 0; bottom: 0; width: 92px; border: 0; background: #6b7280; color: #fff; font-weight: 800; font-size: 14px; line-height: 1.15; display: none; align-items: center; justify-content: center; cursor: pointer; z-index: 2; }
+  .swipe-abs.undo { background: #16a34a; font-size: 12px; }
+  .studentrow.swiped .swipe-abs { display: flex; }
+  .studentrow > :not(.swipe-abs) { transition: transform .18s ease; }
+  .studentrow.swiped > :not(.swipe-abs) { transform: translateX(92px); }
+  [dir=rtl] .swipe-abs { left: auto; right: 0; }
+  [dir=rtl] .studentrow.swiped > :not(.swipe-abs) { transform: translateX(-92px); }
+  @media (prefers-reduced-motion: reduce) { .studentrow > :not(.swipe-abs) { transition: none; } }
   .tabs .tab-deck { background: #F5B800; color: #0b2a55; border-radius: 10px 10px 0 0; font-weight: 800; }
   .tabs .tab-deck svg { stroke: #0b2a55; }
   .btn.nav.admin-back { background: #2563eb; color: #fff; border-color: #2563eb; }
@@ -1325,6 +1381,13 @@ function recogEmoji(label, fallback) { const t = recognitionTypes().find(x => x.
 const DEFAULT_SEVERITY = { urgentAbove: 30, notableBelow: 15 };
 const DEFAULT_INTERVENTION_BELOW = 85;
 /** Students with FEWER points than this in a week appear on the Needs Intervention lists. */
+/** Settle-down grace: the first N minutes of each timing cost nothing (Settings; default 2). */
+const DEFAULT_SETTLE_GRACE = 2;
+function settleGraceMin() {
+  const v = state.config && state.config.settleGraceMin != null ? +state.config.settleGraceMin : NaN;
+  return Number.isFinite(v) && v >= 0 ? v : DEFAULT_SETTLE_GRACE;
+}
+function settleLost(sec) { sec = sec || 0; return sec > settleGraceMin() * 60 ? sec / 60 : 0; } // within the grace time: nothing; past it the whole time counts (grace 2 → 2:00.01 = −2.00; grace 5 → 5:00.01 = −5.00)
 function interventionBelow() {
   const v = state.config && +state.config.interventionBelow;
   return Number.isFinite(v) && v > 0 ? v : DEFAULT_INTERVENTION_BELOW;
@@ -2217,7 +2280,22 @@ initCapabilities();
 var _memo = new Map(); // var: render() can run before this line when the db is unavailable
 function memo(key, fn) { if (_memo.has(key)) return _memo.get(key); const v = fn(); _memo.set(key, v); return v; }
 function clearMemo() { _memo = new Map(); }
+/* Redrawing the screen replaces the scroll boxes (class list, side panel, letters); put them back where the user had them,
+   unless they moved to another class or screen. */
+var KEEP_SCROLL = ['.studentlist', '.sidepanel', '.lp-scroll', '.scrollx', '.dl-list'];
+var _scrollKey = '';
 function render() {
+  const sKey = [state.view, state.tView, state.tClass, state.aTab, state.rView, state.tRepTab].join('|');
+  const kept = sKey === _scrollKey ? KEEP_SCROLL.map(q => Array.from(document.querySelectorAll(q)).map(e => [e.scrollTop, e.scrollLeft])) : null;
+  const winY = window.scrollY;
+  _scrollKey = sKey;
+  renderInnerKeep();
+  if (kept) {
+    KEEP_SCROLL.forEach((q, i) => document.querySelectorAll(q).forEach((e, j) => { const v = kept[i][j]; if (v) { e.scrollTop = v[0]; e.scrollLeft = v[1]; } }));
+    if (Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY);
+  }
+}
+function renderInnerKeep() {
   clearMemo();
   const ae = document.activeElement, keepId = ae && ae.id && /^(noteBox|recogNoteBox|ivnote_|nb_|aiSearch)/.test(ae.id) ? ae.id : null;
   const selS = keepId ? ae.selectionStart : 0, selE = keepId ? ae.selectionEnd : 0;
@@ -2283,6 +2361,7 @@ function renderInner() {
   if (!state.user) { renderLogin(app); return; }
   if (state.disp && state.disp.mode === 'broadcast') { renderBroadcast(app); return; }
   if (state.user.role === 'admin' && state.user._deck !== state.staff.length) state.user = withDeckAccess(state.user);
+  if (state.user.role !== 'admin' && (state.user.hodSubjects || []).length && !state.user._hod) state.user = Object.assign({}, state.user, { subjects: Array.from(new Set((state.user.subjects || []).concat(state.user.hodSubjects))), classes: ['ALL'], _hod: true });
   if (state.view === 'admin' && state.user.role === 'admin') { renderAdmin(app); return; }
   renderTeacher(app);
 }
@@ -2371,11 +2450,13 @@ function renderTeacher(app) {
             r.emoji + (c > 1 ? '<span>×' + c + '</span>' : '') + '</button>';
         }).join('');
         const picked = state.tPicked.includes(st.id), absent = !!myAbsenceToday(st.id, state.tSubject);
-        return '<div class="studentrow' + (state.tSelectedStudent === st.id || picked ? ' selected' : '') + (absent ? ' is-absent' : '') + '" onclick="rowTap(\'' + st.id + '\')">' +
+        return '<div class="studentrow' + (state.tSelectedStudent === st.id || picked ? ' selected' : '') + (absent ? ' is-absent' : '') + (state.tSwiped === st.id ? ' swiped' : '') + '" data-sid="' + st.id + '" onclick="rowTap(\'' + st.id + '\')">' +
+          '<button class="swipe-abs' + (absent ? ' undo' : '') + '" onclick="event.stopPropagation();swipeAbsent(\'' + st.id + '\')" tabindex="-1">' + (absent ? 'Remove<br>absent' : 'Absent') + '</button>' +
           '<button class="pick' + (picked ? ' on' : '') + (absent ? ' abs' : '') + '" onclick="event.stopPropagation();pickCycle(\'' + st.id + '\')" ' +
             'title="' + (absent ? 'Absent today. Tap to remove the absence' : picked ? 'Selected. Tap again to mark absent' : 'Tap to select · tap twice to mark absent') + '" aria-label="Select or mark absent">' +
             (absent ? 'A' : picked ? '✓' : '') + '</button>' +
-          '<div class="row-main"><span class="name" role="button" tabindex="0" onclick="event.stopPropagation();openDayLog(\'' + st.id + '\')" title="Open today\'s log">' + escapeHtml(st.name) + '</span>' +
+          '<div class="row-main"><span class="name-line"><span class="name">' + escapeHtml(st.name) + '</span>' +
+            '<button class="rec-icon" onclick="event.stopPropagation();openDayLog(\'' + st.id + '\')" title="Student record" aria-label="Open ' + escapeHtml(st.name) + '\'s record">' + ICONS.notes + '</button></span>' +
             '<div class="dots">' + (absent ? '<span class="abs-tag">Absent today</span>' : '') + dots + recogIcons + '</div></div>' +
           '<div class="pill ' + pillClass + '">' + total + '</div>' +
         '</div>';
@@ -2398,8 +2479,10 @@ function renderTeacher(app) {
       '<div class="layout2">' +
         '<div class="card"><div class="roster-head"><h2>' + (state.tClass || 'Class') + ' Roster</h2>' +
           '<button class="tick-info" onclick="state.tickHelp=!state.tickHelp;render()" aria-label="How the tick boxes work" title="How the tick boxes work">i</button>' +
-          '<button class="todaylog-btn" onclick="openMyDayLog()">' + ICONS.list + '<span>Today\'s Log</span>' + (myTodayEntries().length ? '<b>' + myTodayEntries().length + '</b>' : '') + '</button>' + classAvgBadge(state.tClass) + '</div>' +
-        (state.tickHelp ? '<div class="tick-help"><b>Tick once</b> to select several students, then press a deduction or skill button for all of them (the ticks clear afterwards). <b>Tick twice</b> to record a student as absent.<button aria-label="Close" onclick="state.tickHelp=false;render()">✕</button></div>' : '') +
+          '<button class="todaylog-btn" onclick="openMyDayLog()">' + ICONS.list + '<span>Today\'s Log</span>' + (myTodayEntries().length ? '<b>' + myTodayEntries().length + '</b>' : '') + '</button>' +
+          (state.tClass ? '<button class="settle-btn" onclick="settleStart()" title="Settle-down timer: time how long the class takes to settle. After the grace time, each minute takes 1 point off the class score." aria-label="Settle-down timer">' + SETTLE_ICON + '<span>Settle-down timer</span></button>' : '') +
+          classAvgBadge(state.tClass) + '</div>' +
+        (state.tickHelp ? '<div class="tick-help"><b>Tick once</b> to select several students, then press a deduction or skill button for all of them (the ticks clear afterwards). <b>Tick twice</b> to record a student as absent (on a phone you can also swipe the name to the right). Tap a name to log behaviour; the small page icon opens his record.<button aria-label="Close" onclick="state.tickHelp=false;render()">✕</button></div>' : '') +
         '<div class="studentlist">' + studentListHtml + '</div></div>' +
         (sheetShown() ? '<div class="sheet-backdrop" onclick="closeSidePanel()"></div>' : '') +
         '<div class="sidepanel' + (sheetShown() ? ' sheet-open' : '') + '" onclick="panelTap(event)">' +
@@ -2411,7 +2494,7 @@ function renderTeacher(app) {
     (state.tPicked.length && !state.tGroupOpen
       ? '<div class="pick-bar"><span><b>' + state.tPicked.length + '</b> selected</span><button class="btn small" onclick="clearPicks()">Clear</button>' +
         '<button class="btn small primary" onclick="openGroup()">Log for group ' + ICONS.up + '</button></div>' : '') +
-    renderBreakdownModal() + renderRecogBreakdownModal() + renderDayLogModal() + renderMyDayLogModal() + renderExcuseModal() + renderEvidenceModal();
+    renderBreakdownModal() + renderRecogBreakdownModal() + renderDayLogModal() + renderMyDayLogModal() + renderExcuseModal() + renderEvidenceModal() + renderSettleTimer() + renderSettleDetailModal();
 }
 
 /** Shared top navigation bar for the teacher role. `active` highlights the current section. */
@@ -2438,6 +2521,7 @@ const ICONS = {
   print: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8" rx="1.5"/><path d="M7 13.5h10v7H7z"/></svg>',
   trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4.5a3 3 0 0 0 3.6 3.9M16 6h3.5a3 3 0 0 1-3.6 3.9"/><path d="M12 13v4"/><path d="M8.5 20h7"/><path d="M10 17h4v3h-4z"/></svg>',
   chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8"/><path d="M8 12.5h5"/></svg>',
+  notes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z"/><path d="M14.5 3.5v4.5h4.5"/><path d="M9 12h7"/><path d="M9 15.5h7"/><path d="M9 8.5h3"/></svg>',
 };
 /** Shared header: logo left, two-line centred title, and whatever controls sit on the right. */
 function appHeader(rightHtml) {
@@ -2580,8 +2664,9 @@ function classAvgBadge(cls) {
   if (!c) return '';
   const tier = c.average < 50 ? ' danger' : c.average < 80 ? ' warn' : '';
   return '<span class="avg-cap">class avg<br>this week</span>' +
-    '<div class="avgbadge' + tier + '" title="' + cls + ' class average this week">' +
-    '<span class="avg-val">' + c.average.toFixed(1) + '</span></div>';
+    '<div class="avgbadge' + tier + '" title="' + cls + ' class score this week' + (c.settleMin > 0 ? ': students ' + c.studentAvg.toFixed(1) + ' − ' + fmtPct(c.settleMin) + ' settling time' : '') + '">' +
+    '<span class="avg-val">' + c.average.toFixed(1) + '</span></div>' +
+    (c.settleMin > 0 ? '<span class="avg-split">students ' + c.studentAvg.toFixed(1) + '<br><b>⏱ −' + fmtPct(c.settleMin) + '</b> settling</span>' : '');
 }
 /** Teaser of the current top 3 classes (shared ranks on ties). */
 function top3Tease() {
@@ -2690,7 +2775,7 @@ function renderHomePage(app) {
 async function setTClass(v) { await commitPendingNotes(); state.tClass = v; state.tSelectedStudent = null; state.tPendingCategory = null; state.tPendingRecog = null; render(); }
 async function setTSubject(v) { await commitPendingNotes(); state.tSubject = v; state.tPendingCategory = null; state.tPendingRecog = null; render(); }
 /** Tap on a name: opens that student, or while a group is being ticked, adds/removes him. */
-function rowTap(sNumber) { if (myAbsenceToday(sNumber, state.tSubject)) { openDayLog(sNumber); return; } if (state.tPicked.length) togglePick(sNumber, !state.tPicked.includes(sNumber)); else selectStudent(sNumber); }
+function rowTap(sNumber) { if (state.tSwiped) { state.tSwiped = null; render(); return; } if (myAbsenceToday(sNumber, state.tSubject)) { openDayLog(sNumber); return; } if (state.tPicked.length) togglePick(sNumber, !state.tPicked.includes(sNumber)); else selectStudent(sNumber); }
 async function togglePick(sNumber, on) {
   await commitPendingNotes();
   if (state.tGroupDone) { state.tGroupDone = null; state.tSelectedStudent = null; }
@@ -2748,9 +2833,14 @@ async function pickCycle(sNumber) {
     toast('Absence removed for ' + first + '.'); render(); return;
   }
   if (!state.tPicked.includes(sNumber)) { togglePick(sNumber, true); return; }
+  await logAbsence(sNumber, true);
+}
+/** Ask, then record the student as absent today in the chosen subject. */
+async function logAbsence(sNumber, wasPicked) {
+  const st = state.students.find(s => s.id === sNumber), first = st ? properName(st.name).split(' ')[0] : sNumber;
   if (!state.tSubject) { toast('Choose a subject first to log an absence.'); return; }
-  if (!(await appDialog({ title: 'Log absence', message: 'Are you sure you want to log ' + first + ' as being absent today?', okLabel: 'Yes', cancelLabel: 'No' }))) { togglePick(sNumber, false); return; }
-  await togglePick(sNumber, false);
+  if (!(await appDialog({ title: 'Log absence', message: 'Are you sure you want to log ' + first + ' as being absent today?', okLabel: 'Yes', cancelLabel: 'No' }))) { if (wasPicked) togglePick(sNumber, false); return; }
+  if (wasPicked) await togglePick(sNumber, false);
   if (state.tSelectedStudent === sNumber) state.tSelectedStudent = null;
   await applyDeductionMany([sNumber], ABSENT, state.tSubject, state.user, '', { absent: true });
   toast(first + ' marked absent (−' + DEDUCTION_AMOUNT + ').');
@@ -2877,6 +2967,28 @@ function nfPick(btn) {
 /* ============================= TODAY'S LOG (one student) =============================
    Every entry for the student today, newest first. My own entries are in colour and can be noted or removed;
    colleagues' entries are grey and read-only, so the counts at the top always add up. */
+/** Phone: swipe a name to the right to show the grey Absent button. */
+async function swipeAbsent(sNumber) {
+  state.tSwiped = null;
+  if (myAbsenceToday(sNumber, state.tSubject)) { await pickCycle(sNumber); return; }
+  if (state.tPicked.includes(sNumber)) await togglePick(sNumber, false);
+  await logAbsence(sNumber, false);
+  render();
+}
+(function () {
+  let x0 = 0, y0 = 0, row = null, moved = false;
+  document.addEventListener('touchstart', e => { const r = e.target.closest && e.target.closest('.studentrow'); row = r; moved = false; if (r) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!row || moved) return;
+    const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    moved = true;
+    const id = row.dataset.sid, rtl = document.documentElement.dir === 'rtl', right = rtl ? dx < 0 : dx > 0;
+    const next = right ? id : (state.tSwiped === id ? null : state.tSwiped);
+    if (next !== state.tSwiped) { state.tSwiped = next; render(); }
+  }, { passive: true });
+  document.addEventListener('touchend', () => { row = null; }, { passive: true });
+})();
 function openDayLog(sNumber) { commitPendingNotes(); state.dayLogFor = sNumber; render(); }
 function closeDayLog() { state.dayLogFor = null; render(); }
 function entryTypeLabel(e) { return e.label ? e.label : e.absent ? 'Absent' : 'Not ' + e.category; }
@@ -2981,7 +3093,150 @@ async function removeEntry(sNumber, weekId, kind, key) {
 /* ============================= SUMMARY COMPUTATION ============================= */
 /** "⭐ 12" chip for a class's total recognitions this week (nothing if zero). */
 function classStarChip(c) {
-  return c.recognitions > 0 ? ' <span class="recog-badge" title="Skills Recognitions this week">⭐ ' + c.recognitions + '</span>' : '';
+  return (c.recognitions > 0 ? ' <span class="recog-badge" title="Skills Recognitions this week">⭐ ' + c.recognitions + '</span>' : '') + settleChip(c);
+}
+function settleChip(c) {
+  return c.settleMin > 0 ? ' <span class="settle-chip" title="Students\' average ' + c.studentAvg.toFixed(1) + ' − ' + fmtPct(c.settleMin) + ' for settling-down time = ' + c.average.toFixed(1) + '">⏱ −' + fmtPct(c.settleMin) + '</span>' : '';
+}
+function fmtPct(n) { return String(Math.round(n * 100) / 100); }
+
+/* ============================= SETTLE-DOWN TIMER =============================
+   A teacher times how long a class takes to settle (books out, ready). Each minute takes 1% off the CLASS score for
+   that week (students' own points are not touched). Stored on points/class_<class>: settle[weekId][entryId]. */
+/* Red stopwatch block: white face ring, ticks at the quarter points, one hand, crown button on top. */
+const SETTLE_ICON = '<svg class="settle-ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">' +
+  '<rect x="9.3" y="0.8" width="5.4" height="2.6" rx="0.7"/><rect x="11" y="3" width="2" height="2.4"/>' +
+  '<rect x="3.2" y="5.2" width="3.2" height="2" rx="0.6" transform="rotate(-45 4.8 6.2)"/>' +
+  '<circle cx="12" cy="14" r="8.3" fill="none" stroke="currentColor" stroke-width="2.3"/>' +
+  '<path d="M12 14V8.3A5.7 5.7 0 1 1 6.3 14Z"/></svg>';
+function classDocId(cls) { return 'class_' + cls; }
+function settleEntries(cls, weekId) {
+  const doc = state.points[classDocId(cls)], wk = doc && doc.settle && doc.settle[weekId];
+  return Object.values(wk || {}).filter(e => e && !e.removed).sort((a, b) => String(a.time).localeCompare(String(b.time)));
+}
+function settlePenalty(cls, weekId) { return settleEntries(cls, weekId).reduce((n, e) => n + settleLost(e.seconds), 0); }
+function fmtClock(sec) { const cs = Math.max(0, Math.floor(sec * 100)), m = Math.floor(cs / 6000), s2 = Math.floor(cs / 100) % 60; return m + ':' + String(s2).padStart(2, '0') + '<small>.' + String(cs % 100).padStart(2, '0') + '</small>'; }
+function fmtDur(sec) { const cs = Math.round(sec * 100), m = Math.floor(cs / 6000), rest = (cs % 6000) / 100; return (m ? m + ' min ' : '') + (rest || !m ? rest.toFixed(2) + ' s' : ''); }
+let _settleTick = null;
+function settleSave() { try { state.settle ? localStorage.setItem('g8_settle_run', JSON.stringify(state.settle)) : localStorage.removeItem('g8_settle_run'); } catch (e) {} }
+function settleLoad() { try { const v = JSON.parse(localStorage.getItem('g8_settle_run') || 'null'); if (v && v.cls) state.settle = v; } catch (e) {} }
+function settleElapsed() { const t = state.settle; if (!t) return 0; return ((t.stoppedAt || Date.now()) - t.startedAt) / 1000; }
+function settleStart() {
+  if (!state.tClass) { toast('Choose a class first.'); return; }
+  if (!state.tSubject) { toast('Choose a subject first.'); return; }
+  state.settle = { cls: state.tClass, subject: state.tSubject, startedAt: Date.now(), stoppedAt: null, note: '' };
+  settleSave(); render();
+}
+function settleStop() { if (!state.settle) return; state.settle.stoppedAt = Date.now(); settleSave(); render(); }
+function settleResume() { const t = state.settle; if (!t || !t.stoppedAt) return; t.startedAt += Date.now() - t.stoppedAt; t.stoppedAt = null; settleSave(); render(); }
+async function settleDiscard() {
+  if (!(await appDialog({ title: 'Discard this timing?', message: 'Nothing will be recorded for ' + state.settle.cls + '.', okLabel: 'Discard', cancelLabel: 'Keep it' }))) return;
+  state.settle = null; settleSave(); render();
+}
+async function settleSubmit() {
+  const t = state.settle; if (!t) return;
+  if (!t.stoppedAt) t.stoppedAt = Date.now();
+  const seconds = Math.round((t.stoppedAt - t.startedAt) / 10) / 100; // to the hundredth of a second
+  if (seconds < 5) { state.settle = null; settleSave(); render(); toast('Under 5 seconds — nothing recorded.'); return; }
+  const note = ((document.getElementById('settleNote') || {}).value || t.note || '').trim();
+  const now = new Date(), wk = currentWeekId(), id = 'st' + newEntryId();
+  const e = { id, className: t.cls, subject: t.subject, seconds, startedAt: new Date(t.startedAt).toISOString(), time: now.toISOString(), date: todayISO(),
+    teacherId: state.user.id, teacherName: state.user.name, note };
+  const docId = classDocId(t.cls), payload = { settle: { [wk]: { [id]: e } } };
+  const doc = state.points[docId] || (state.points[docId] = {});
+  doc.settle = doc.settle || {}; doc.settle[wk] = Object.assign({}, doc.settle[wk], { [id]: e });
+  state.settle = null; settleSave(); render();
+  try { await state.db.doc('points/' + docId).update(payload); }
+  catch (err) { try { await state.db.doc('points/' + docId).set(payload); } catch (err2) { console.error(err2); toast('Could not save the settling time — check the connection and try again.'); return; } }
+  toast(t.cls + ': settling time ' + fmtDur(seconds) + ' recorded (' + (settleLost(seconds) > 0 ? '−' + fmtPct(settleLost(seconds)) + ' class points' : 'within the grace time, no points lost') + ').');
+}
+async function removeSettle(cls, wk, id) {
+  const e = ((state.points[classDocId(cls)] || {}).settle || {})[wk]; const x = e && e[id]; if (!x) return;
+  if (!(await appDialog({ title: 'Remove this settling time?', message: cls + ', ' + fmtDur(x.seconds) + ' on ' + fmtDay(x.date) + '. The ' + fmtPct(settleLost(x.seconds)) + ' class points come back.', okLabel: 'Remove', cancelLabel: 'Keep' }))) return;
+  const upd = { removed: true, removedBy: state.user.name, removedAt: new Date().toISOString() };
+  Object.assign(x, upd); render();
+  try { await state.db.doc('points/' + classDocId(cls)).update({ settle: { [wk]: { [id]: upd } } }); toast('Settling time removed.'); }
+  catch (err) { console.error(err); delete x.removed; render(); toast('Could not remove it — try again.'); }
+}
+/* Click a class in the settling reports: every teacher's timings for that class, added up by subject. */
+function openSettleDetail(cls, wk) { state.settleDetail = { cls, wk }; render(); }
+function closeSettleDetail() { state.settleDetail = null; render(); }
+function renderSettleDetailModal() {
+  const d = state.settleDetail; if (!d) return '';
+  const list = settleEntries(d.cls, d.wk), bySub = {};
+  list.forEach(e => { const k = e.subject || '—'; const b = bySub[k] || (bySub[k] = { sub: k, sec: 0, lost: 0, n: 0, teachers: new Set() }); b.sec += e.seconds || 0; b.lost += settleLost(e.seconds); b.n++; b.teachers.add(e.teacherName); });
+  const subs = Object.values(bySub).sort((a, b) => b.sec - a.sec);
+  const total = list.reduce((n, e) => n + (e.seconds || 0), 0), max = subs.length ? subs[0].sec : 1;
+  const subRows = subs.map(b => '<div class="sd-row"><div class="sd-top"><b>' + escapeHtml(b.sub) + '</b><span>' + fmtDur(b.sec) + ' · ' + b.n + ' timing' + (b.n > 1 ? 's' : '') + ' · ' + (b.lost > 0 ? '−' + fmtPct(b.lost) + ' pts' : 'no points lost') + '</span></div>' +
+    '<div class="sd-bar"><i style="width:' + Math.max(3, Math.round(b.sec / max * 100)) + '%"></i></div>' +
+    '<div class="subtle">' + escapeHtml(Array.from(b.teachers).join(', ')) + '</div></div>').join('');
+  const log = list.slice().reverse().map(e => '<div class="rankrow"><span>' + fmtDay(e.date) + ' ' + fmtTime(e.time) + ' — ' + escapeHtml(e.subject || '—') + ', ' + escapeHtml(e.teacherName || '') +
+    (e.note ? '<br><span class="subtle">“' + escapeHtml(e.note) + '”</span>' : '') + '</span><b>' + fmtDur(e.seconds) + '</b></div>').join('');
+  return '<div class="modal-overlay" onclick="if(event.target===this)closeSettleDetail()">' +
+    '<div class="modal settle-detail"><button class="btn ghost small close" aria-label="Close" onclick="closeSettleDetail()">✕</button>' +
+    '<h3>⏱ ' + escapeHtml(d.cls) + ' — settling-down time, ' + formatWeekLabel(d.wk) + '</h3>' +
+    (list.length ? '<div class="sd-total"><b>' + fmtDur(total) + '</b> in total from ' + list.length + ' timing' + (list.length > 1 ? 's' : '') + ' by all teachers · <b>−' + fmtPct(settlePenalty(d.cls, d.wk)) + '</b> class points (timings within ' + fmtGrace() + ' cost nothing; longer ones count in full)</div>' +
+      '<h4>By subject (most time lost first)</h4>' + subRows + '<h4>Every timing</h4>' + log
+      : '<div class="subtle">No settling time recorded for this class this week.</div>') +
+  '</div></div>';
+}
+function fmtGrace() { const g = settleGraceMin(); return g === 1 ? '1 minute' : fmtPct(g) + ' minutes'; }
+function settleLiveText(sec) {
+  const left = settleGraceMin() * 60 - sec;
+  return left > 0 ? 'Grace time: ' + fmtClock(left).replace(/<[^>]+>/g, '') + ' left — after that the class loses ' + fmtPct(settleGraceMin()) + '+ points' : '−' + settleLost(sec).toFixed(2) + ' class points so far';
+}
+function renderSettleTimer() {
+  const t = state.settle; if (!t) return '';
+  const run = !t.stoppedAt, sec = settleElapsed();
+  return '<div class="settle-pop' + (run ? ' running' : '') + (settleLost(sec) === 0 ? ' in-grace' : '') + '" role="dialog" aria-label="Settle-down timer">' +
+    '<div class="settle-top"><b>⏱ Settle-down · ' + escapeHtml(t.cls) + '</b><span>' + escapeHtml(t.subject) + '</span></div>' +
+    '<div class="settle-clock" id="settleClock">' + fmtClock(sec) + '</div>' +
+    '<div class="settle-sub" id="settleSub">' + (run ? '<b id="settleLive">' + settleLiveText(sec) + '</b><br>Press Stop when the class is settled, books out and ready.' : (settleLost(sec) > 0 ? 'Class score −' + settleLost(sec).toFixed(2) : 'Within the ' + fmtGrace() + ' grace time — no points lost') + ' (free within ' + fmtGrace() + '; past that the whole time counts, 1 point per minute). Students\' own points are not affected.') + '</div>' +
+    (run
+      ? '<div class="settle-btns"><button class="btn settle-stop" onclick="settleStop()">■ Stop</button><button class="btn small" onclick="settleDiscard()">Cancel</button></div>'
+      : '<input id="settleNote" class="settle-note" dir="auto" placeholder="Optional note, e.g. after break" value="' + escapeHtml(t.note || '') + '" oninput="state.settle.note=this.value;settleSave()">' +
+        '<div class="settle-btns"><button class="btn primary" onclick="settleSubmit()">Submit</button><button class="btn small" onclick="settleResume()">Resume</button><button class="btn small" onclick="settleDiscard()">Discard</button></div>') +
+  '</div>';
+}
+setInterval(() => {
+  if (!state.settle || state.settle.stoppedAt) return;
+  const el = document.getElementById('settleClock'); if (el) el.innerHTML = fmtClock(settleElapsed());
+  const sub = document.getElementById('settleLive'); if (sub) sub.textContent = settleLiveText(settleElapsed());
+  const pop = document.querySelector('.settle-pop'); if (pop) pop.classList.toggle('in-grace', settleLost(settleElapsed()) === 0);
+}, 47);
+settleLoad();
+/** Classes ranked by least total settling-down time this week (shared rank on equal time). */
+function settleRanking(weekId, g) {
+  const list = CLASSES.filter(c => (g === 'ALL' || gradeOf(c) === g) && state.students.some(st => st.className === c))
+    .map(c => ({ c, sec: settleEntries(c, weekId).reduce((n, e) => n + (e.seconds || 0), 0), lost: settlePenalty(c, weekId), n: settleEntries(c, weekId).length }))
+    .sort((a, b) => a.sec - b.sec || a.c.localeCompare(b.c));
+  list.forEach((x, i) => { const p = list[i - 1]; x.rank = p && Math.round(p.sec * 100) === Math.round(x.sec * 100) ? p.rank : i + 1; });
+  return list;
+}
+function settleRankCard(weekId, g, title) {
+  const list = settleRanking(weekId, g);
+  if (!list.length) return '';
+  const clean = list.filter(x => !x.sec), timed = list.filter(x => x.sec > 0);
+  let rank = clean.length ? 1 : 0;
+  const rows = (clean.length ? '<div class="rankrow best"><span class="rn">🏅</span><span><b>No time lost</b><br><span class="subtle">' + clean.map(x => x.c).join(', ') + '</span></span><b>0 s</b></div>' : '') +
+    timed.map((x, i) => { const p = timed[i - 1]; x.r = p && Math.round(p.sec * 100) === Math.round(x.sec * 100) ? p.r : rank + 1 + i; return x; })
+      .map(x => '<div class="rankrow sd-click' + (x.r === 1 ? ' best' : '') + '" onclick="openSettleDetail(\'' + x.c + '\',\'' + weekId + '\')" title="See which subjects lost the time"><span class="rn">' + (x.r === 1 ? '🏅' : x.r + '.') + '</span><span>' + x.c + ' <span class="subtle">(' + x.n + ' timing' + (x.n > 1 ? 's' : '') + ', ' + (x.lost > 0 ? '−' + fmtPct(x.lost) + ' pts' : 'within grace') + ')</span></span><b>' + fmtDur(x.sec) + '</b></div>').join('');
+  return '<div class="card settle-rank"><h2>⏱ ' + (title || 'Fastest to settle') + ' <span class="subtle">least time lost first</span></h2>' + rows + '</div>';
+}
+/** Admin › Weekly Summary: how each class score is made up. */
+function settleBreakdownCard(weekId, g) {
+  const list = computeWeekSummary(weekId).classTotals.filter(c => g === 'ALL' || gradeOf(c.className) === g);
+  list.forEach(c => { c.settleSec = settleEntries(c.className, weekId).reduce((n, e) => n + (e.seconds || 0), 0); });
+  const hit = list.filter(c => c.settleSec > 0).sort((a, b) => b.settleMin - a.settleMin || b.settleSec - a.settleSec);
+  if (!hit.length) return '<div class="card settle-none">⏱ <b>Settling-down time:</b> none recorded this week — every class score is its students\' average.</div>';
+  const any = true;
+  const rows = hit.map(c => '<tr class="sd-click" onclick="openSettleDetail(\'' + c.className + '\',\'' + weekId + '\')" title="See which subjects lost the time"><td><b>' + c.className + '</b> ›</td><td>' + c.studentAvg.toFixed(1) + '</td>' +
+    '<td>' + fmtDur(c.settleSec) + ' <span class="subtle">(' + settleEntries(c.className, weekId).length + '×)</span></td>' +
+    '<td class="settle-minus">' + (c.settleMin > 0 ? '−' + fmtPct(c.settleMin) : '0') + '</td><td><b>' + c.average.toFixed(1) + '</b></td></tr>').join('');
+  return '<div class="card"><h2>⏱ Class scores: students vs settling-down time</h2>' +
+    '<div class="subtle" style="margin-bottom:10px;">Class score = students\' average points − 1 point per minute of settling time. A timing within ' + fmtGrace() + ' costs nothing (grace time, set in Settings); a longer one counts in full from the start. Times add up across every teacher\'s timings. Click a class to see which subjects lose the most time. ' + (any ? 'Hover a ⏱ chip in the rankings for the same breakdown.' : 'No settling time recorded this week yet.') + '</div>' +
+    '<div class="scrollx"><table class="report-table settle-table"><thead><tr><th>Class</th><th>Students\' average</th><th>Settling time</th><th>Deducted (%)</th><th>Class score</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="subtle" style="margin-top:8px;">' + (list.length - hit.length) + ' other classes: no settling time, so their class score is their students\' average.</div></div>';
 }
 /** Students ranked by points, then skills recognitions this week. Level on both = same rank,
  *  listed alphabetically. Only students with at least one skill recognition are included. */
@@ -3028,7 +3283,8 @@ function _computeWeekSummary(weekId) {
     const sum = byClass[c].reduce((s,p) => s + p.total, 0);
     const average = count > 0 ? sum / count : 0;
     const recognitions = byClass[c].reduce((s,p) => s + recognitionsThisWeek(p.id, weekId).length, 0);
-    return { className: c, count, average, avgKey: Math.round(average * 10) / 10, recognitions };
+    const settleMin = settlePenalty(c, weekId), score = Math.max(0, average - settleMin);
+    return { className: c, count, average: score, studentAvg: average, settleMin, avgKey: Math.round(score * 10) / 10, recognitions };
   }).filter(c => c.count > 0)
     .sort((a,b) => b.avgKey - a.avgKey || b.recognitions - a.recognitions || a.className.localeCompare(b.className));
   classTotals.forEach((c, i) => {
@@ -3087,7 +3343,8 @@ function renderSummaryTab() {
     return '<div class="card"><h2>' + r.emoji + ' ' + escapeHtml(r.label) + '</h2>' + rows + '</div>';
   }).join('');
 
-  return '' +
+  return settleBreakdownCard(state.aWeek, g) +
+    '<div class="lb-grid">' + (g === 'ALL' ? ['7', '8', '9'].map(x => settleRankCard(state.aWeek, x, 'Grade ' + x + ' · fastest to settle')).join('') : settleRankCard(state.aWeek, g, 'Grade ' + g + ' · fastest to settle')) + '</div>' +
     '<div class="row" style="align-items:flex-start;">' +
       '<div class="card" style="flex:1;min-width:260px;"><h2>🏆 ' + (g === 'ALL' ? 'All Classes' : 'Grade ' + g + ' Classes') + ' (avg pts)</h2>' + classRankingRows + '</div>' +
       '<div class="card" style="flex:1;min-width:260px;"><h2>⭐ Top 5 Students</h2>' + topStudentRows(state.aWeek, true, g) + '</div>' +
@@ -3126,7 +3383,7 @@ function exportSummaryCSV() {
 function renderAdmin(app) {
   if (state.aTab === 'master') { state.aTab = 'students'; state.sView = 'master'; }
   const tabs = [['reports','reports','Reports'],['students','students','Student Database'],['staff','staff','Staff Database'],
-    ['settings','settings','Settings'],['hallway','hallway','Hallway Display']];
+    ['settings','settings','Settings'],['hallway','trophy','Leaderboard']];
   const tabsHtml = '<div class="tab tab-deck" onclick="openAdminDeck()">' + ICONS.deck + '<span>Class Deck</span></div>' + tabs.map(([key,icon,label]) =>
     '<div class="tab' + (state.aTab === key ? ' active' : '') + '" onclick="setATab(\'' + key + '\')">' + ICONS[icon] + '<span>' + label + '</span></div>'
   ).join('');
@@ -3148,7 +3405,7 @@ function renderAdmin(app) {
       '<div class="tabs">' + tabsHtml + '</div>' +
       body +
     '</div>' +
-    renderEditStudentModal() + renderEditStaffModal() + renderReportBreakdownModal() + renderStuLogModal() + renderLetterPreview() + renderConcernPreview() + renderLetterView() + renderDisplayPreviewModal();
+    renderEditStudentModal() + renderEditStaffModal() + renderReportBreakdownModal() + renderStuLogModal() + renderLetterPreview() + renderConcernPreview() + renderLetterView() + renderDisplayPreviewModal() + renderSettleDetailModal();
 }
 function setATab(t) { state.aTab = t; render(); }
 /** Admins can use the Class Deck like a teacher: all classes, and every subject taught in the school. */
@@ -3278,7 +3535,7 @@ async function removeStudent(id) {
 /* ---------------- Staff list update (Middle Grades Boys, HR list Nov 2026) ----------------
    Adds teachers who are missing and brings names, emails, subjects and passwords (E-number digits) in line.
    Never removes anyone and never changes a person's role (teacher/admin) or classes. */
-const STAFF_LIST = { label: 'Middle Grades Boys staff – HR list Nov 2026 + leadership', staff: [{"id":"E5856","name":"Abdulaziz Khaled Atiq Al-Dosari","email":"a.aldosari@ais.sch.sa","eNumber":"E5856","pin":"5856","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5153","name":"Abdulhamid Abubakar Ali","email":"a.abubaker@ais.sch.sa","eNumber":"E5153","pin":"5153","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5139","name":"Abdullah Abdulrahman Al-Ansari","email":"a.alansary@ais.sch.sa","eNumber":"E5139","pin":"5139","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E6071","name":"Abdulraheem Bello Ibiyemi","email":"a.belloibiyemi@ais.sch.sa","eNumber":"E6071","pin":"6071","subjects":["Science"],"role":"teacher"},{"id":"E5200","name":"Abdulrahim Kabir Ahmed Abdulghani","email":"abdulraheem.k@ais.sch.sa","eNumber":"E5200","pin":"5200","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5133","name":"Abdulrahman Adel Al-Ayadi","email":"a.aleyadi@ais.sch.sa","eNumber":"E5133","pin":"5133","subjects":["Social Studies"],"role":"teacher"},{"id":"E5751","name":"Abdulrahman Hassan Hanafi Ragab","email":"abdurrahman.h@ais.sch.sa","eNumber":"E5751","pin":"5751","subjects":["Science"],"role":"teacher"},{"id":"E5072","name":"Abdulrahman Nasser Abdullah","email":"a.nasser@ais.sch.sa","eNumber":"E5072","pin":"5072","subjects":["Social Studies"],"role":"teacher"},{"id":"E5749","name":"Ahmed Ali Abdulrahman Ali","email":"a.abdulrahman@ais.sch.sa","eNumber":"E5749","pin":"5749","subjects":["English"],"role":"teacher"},{"id":"E6035","name":"Ahmed Fathy Barakat","email":"a.barakat@ais.sch.sa","eNumber":"E6035","pin":"6035","subjects":["English"],"role":"teacher"},{"id":"E4986","name":"Ahmed Mahmoud Amin El-Shahat","email":"a.alshahat@ais.sch.sa","eNumber":"E4986","pin":"4986","subjects":["Physical Education"],"role":"teacher"},{"id":"E5832","name":"Ahmed Saad Ismail Ellbidy","email":"a.ellbidy@ais.sch.sa","eNumber":"E5832","pin":"5832","subjects":["Arabic"],"role":"teacher"},{"id":"E5961","name":"Ahmed Salah Mahran Shehata","email":"a.shehata@ais.sch.sa","eNumber":"E5961","pin":"5961","subjects":["Mathematics"],"role":"teacher"},{"id":"E5130","name":"Ahmed Salem Abdulaziz Shaalan","email":"a.shalan@ais.sch.sa","eNumber":"E5130","pin":"5130","subjects":["Biology"],"role":"teacher"},{"id":"E6097","name":"Alwaleed Abdulrahman Al-Mahbub","email":"a.almahbub@ais.sch.sa","eNumber":"E6097","pin":"6097","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5218","name":"Amr Hassanein","email":"a.hassanain@ais.sch.sa","eNumber":"E5218","pin":"5218","subjects":["English"],"role":"teacher"},{"id":"E5102","name":"Athbi Mubarrad Al-Dhafiri","email":"a.aldhfeeri@ais.sch.sa","eNumber":"E5102","pin":"5102","subjects":["Arabic"],"role":"teacher"},{"id":"E6031","name":"Ehab Ben Habib Al-Zawawi","email":"i.azouaoui@ais.sch.sa","eNumber":"E6031","pin":"6031","subjects":["English"],"role":"teacher"},{"id":"E5226","name":"Ehab Fathy Ismail","email":"e.fathy@ais.sch.sa","eNumber":"E5226","pin":"5226","subjects":["Mathematics"],"role":"teacher"},{"id":"E5225","name":"Hanan Abulhassan","email":"abul.hassan@ais.sch.sa","eNumber":"E5225","pin":"5225","subjects":["English"],"role":"teacher"},{"id":"E6034","name":"Ibrahim Abdullah Mohammed Al-Sanad","email":"i.alsanad@ais.sch.sa","eNumber":"E6034","pin":"6034","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5214","name":"Ibrahim Mahmoud Darwish","email":"i.darwish@ais.sch.sa","eNumber":"E5214","pin":"5214","subjects":["Science"],"role":"teacher"},{"id":"E5811","name":"Izhar Shafi","email":"i.shafi@ais.sch.sa","eNumber":"E5811","pin":"5811","subjects":["CCP"],"role":"teacher"},{"id":"E6030","name":"Karim Jamil Salama","email":"k.salama@ais.sch.sa","eNumber":"E6030","pin":"6030","subjects":["English"],"role":"teacher"},{"id":"E5753","name":"Khaled Yousry Othman Ramadan","email":"khaled.y@ais.sch.sa","eNumber":"E5753","pin":"5753","subjects":["Science"],"role":"teacher"},{"id":"E5108","name":"Mahmoud Hassan El-Sayed Emara","email":"m.emara@ais.sch.sa","eNumber":"E5108","pin":"5108","subjects":["Arabic"],"role":"teacher"},{"id":"E6037","name":"Mahmoud Ibrahim Hussein Salama","email":"m.salama@ais.sch.sa","eNumber":"E6037","pin":"6037","subjects":["English"],"role":"teacher"},{"id":"E5830","name":"Mohamed El-Dardery Mohyeldin","email":"m.mohyeldin@ais.sch.sa","eNumber":"E5830","pin":"5830","subjects":["Mathematics"],"role":"teacher"},{"id":"E5982","name":"Mohammed Abdul Mateen","email":"m.abdulmateen@ais.sch.sa","eNumber":"E5982","pin":"5982","subjects":["CCP"],"role":"teacher"},{"id":"E4982","name":"Mohammed Abdullah Al-Haj","email":"ma.alansary@ais.sch.sa","eNumber":"E4982","pin":"4982","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5124","name":"Mohammed Abdullah Ibrahim","email":"m.ibrahim@ais.sch.sa","eNumber":"E5124","pin":"5124","subjects":["Mathematics"],"role":"teacher"},{"id":"E6069","name":"Mohammed Ahmed Mohammed Abdulkhaleq","email":"mohamed.ahmed@ais.sch.sa","eNumber":"E6069","pin":"6069","subjects":["Physics"],"role":"teacher"},{"id":"E6070","name":"Mohammed Ashraf Salouma","email":"m.saloma@ais.sch.sa","eNumber":"E6070","pin":"6070","subjects":["Chemistry"],"role":"teacher"},{"id":"E5104","name":"Mohammed Aslam Shah","email":"m.shah@ais.sch.sa","eNumber":"E5104","pin":"5104","subjects":["Computer Science"],"role":"teacher"},{"id":"E5092","name":"Mohammed Hamdi Abdulrahman Qaraqaz","email":"m.qarqaz@ais.sch.sa","eNumber":"E5092","pin":"5092","subjects":["English"],"role":"teacher"},{"id":"E6029","name":"Mohammed Hussein Taha Al-Effendi","email":"m.elafandy@ais.sch.sa","eNumber":"E6029","pin":"6029","subjects":["Mathematics"],"role":"teacher"},{"id":"E4987","name":"Mohammed Jamal Abu Khadra","email":"m.aboukhadra@ais.sch.sa","eNumber":"E4987","pin":"4987","subjects":["Mathematics"],"role":"teacher"},{"id":"E5183","name":"Moulay Mohammed Belhaj Mohammed","email":"mouley.m@ais.sch.sa","eNumber":"E5183","pin":"5183","subjects":["Mathematics"],"role":"teacher"},{"id":"E5663","name":"Musa Shaleem Mohammed","email":"m.shaleem@ais.sch.sa","eNumber":"E5663","pin":"5663","subjects":["Islamic Studies (English)"],"role":"teacher"},{"id":"E6057","name":"Radwan Suleiman Ali Ibrahim","email":"rodwan.s@ais.sch.sa","eNumber":"E6057","pin":"6057","subjects":["Chemistry"],"role":"teacher"},{"id":"E5036","name":"Raiyan Anwar","email":"r.anwar@ais.sch.sa","eNumber":"E5036","pin":"5036","subjects":["CCP"],"role":"admin"},{"id":"E5175","name":"Sadiqullah Sharif","email":"sadiqullah.s@ais.sch.sa","eNumber":"E5175","pin":"5175","subjects":["Business Administration","English"],"role":"teacher"},{"id":"E5053","name":"Saeed Abdelmoez Mohammed Shaheen","email":"s.shaheen@ais.sch.sa","eNumber":"E5053","pin":"5053","subjects":["Physical Education"],"role":"teacher"},{"id":"E5704","name":"Saeed Ahmed Rahmat","email":"s.rehmat@ais.sch.sa","eNumber":"E5704","pin":"5704","subjects":["English"],"role":"teacher"},{"id":"E5956","name":"Saeed Hassan Ali Gilani","email":"s.gillani@ais.sch.sa","eNumber":"E5956","pin":"5956","subjects":["Mathematics"],"role":"teacher"},{"id":"E4965","name":"Syed Tauseef Hussaini","email":"s.hussaini@ais.sch.sa","eNumber":"E4965","pin":"4965","subjects":["CCP"],"role":"teacher"},{"id":"E5109","name":"Tarek Shehata Zuhairi","email":"t.zohiry@ais.sch.sa","eNumber":"E5109","pin":"5109","subjects":["Arabic"],"role":"teacher"},{"id":"E5950","name":"Wael Abdulqader Muflih Abdulrahim","email":"w.abdelrahim@ais.sch.sa","eNumber":"E5950","pin":"5950","subjects":["Computer Science"],"role":"teacher"},{"id":"E6085","name":"Yasir Khan","email":"yasir.khan@ais.sch.sa","eNumber":"E6085","pin":"6085","subjects":["Biology"],"role":"teacher"},{"id":"E5181","name":"Marc Leacock","email":"marc.l@ais.sch.sa","eNumber":"E5181","pin":"admin2627","subjects":["Administrative Deputy"],"role":"admin"},{"id":"E5747","name":"Ahmed Al-Ibrahim","email":"a.alibrahim@ais.sch.sa","eNumber":"E5747","pin":"admin2627","subjects":["Stage Director"],"role":"admin"},{"id":"E5105","name":"Hamza Alansary","email":"hamza.alansary@ais.sch.sa","eNumber":"E5105","pin":"admin2627","subjects":["Student Supervisor"],"role":"admin"},{"id":"E5158","name":"Amer Mohammed","email":"amer.mohamed@ais.sch.sa","eNumber":"E5158","pin":"admin2627","subjects":["Student Counsellor"],"role":"admin"}] };
+const STAFF_LIST = { label: 'Middle Grades Boys staff – HR list Nov 2026, leadership and HODs', staff: [{"id":"E20771","name":"Abdelrahman Mamdouh Mohamed Ibrahim","email":"a.ibrahim@ais.sch.sa","eNumber":"E20771","pin":"20771","subjects":["Mathematics"],"role":"teacher","hodSubjects":["Mathematics"]},{"id":"E5856","name":"Abdulaziz Khaled Atiq Al-Dosari","email":"a.aldosari@ais.sch.sa","eNumber":"E5856","pin":"5856","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5153","name":"Abdulhamid Abubakar Ali","email":"a.abubaker@ais.sch.sa","eNumber":"E5153","pin":"5153","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5139","name":"Abdullah Abdulrahman Al-Ansari","email":"a.alansary@ais.sch.sa","eNumber":"E5139","pin":"5139","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E6071","name":"Abdulraheem Bello Ibiyemi","email":"a.belloibiyemi@ais.sch.sa","eNumber":"E6071","pin":"6071","subjects":["Science"],"role":"teacher"},{"id":"E5200","name":"Abdulrahim Kabir Ahmed Abdulghani","email":"abdulraheem.k@ais.sch.sa","eNumber":"E5200","pin":"5200","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5133","name":"Abdulrahman Adel Al-Ayadi","email":"a.aleyadi@ais.sch.sa","eNumber":"E5133","pin":"5133","subjects":["Social Studies"],"role":"teacher"},{"id":"E5751","name":"Abdulrahman Hassan Hanafi Ragab","email":"abdurrahman.h@ais.sch.sa","eNumber":"E5751","pin":"5751","subjects":["Science"],"role":"teacher"},{"id":"E5072","name":"Abdulrahman Nasser Abdullah","email":"a.nasser@ais.sch.sa","eNumber":"E5072","pin":"5072","subjects":["Social Studies","Islamic Studies"],"role":"teacher","hodSubjects":["Social Studies","Islamic Studies"]},{"id":"E5747","name":"Ahmed Al-Ibrahim","email":"a.alibrahim@ais.sch.sa","eNumber":"E5747","pin":"admin2627","subjects":["Stage Director"],"role":"admin"},{"id":"E5749","name":"Ahmed Ali Abdulrahman Ali","email":"a.abdulrahman@ais.sch.sa","eNumber":"E5749","pin":"5749","subjects":["English"],"role":"teacher"},{"id":"E6035","name":"Ahmed Fathy Barakat","email":"a.barakat@ais.sch.sa","eNumber":"E6035","pin":"6035","subjects":["English"],"role":"teacher"},{"id":"E4986","name":"Ahmed Mahmoud Amin El-Shahat","email":"a.alshahat@ais.sch.sa","eNumber":"E4986","pin":"4986","subjects":["Physical Education"],"role":"teacher"},{"id":"E5832","name":"Ahmed Saad Ismail Ellbidy","email":"a.ellbidy@ais.sch.sa","eNumber":"E5832","pin":"5832","subjects":["Arabic"],"role":"teacher"},{"id":"E5961","name":"Ahmed Salah Mahran Shehata","email":"a.shehata@ais.sch.sa","eNumber":"E5961","pin":"5961","subjects":["Mathematics"],"role":"teacher"},{"id":"E5130","name":"Ahmed Salem Abdulaziz Shaalan","email":"a.shalan@ais.sch.sa","eNumber":"E5130","pin":"5130","subjects":["Biology"],"role":"teacher"},{"id":"E20033","name":"Ali Abdulaziem Fadel","email":"a.fadel@ais.sch.sa","eNumber":"E20033","pin":"20033","subjects":["Arabic"],"role":"teacher","hodSubjects":["Arabic"]},{"id":"E6097","name":"Alwaleed Abdulrahman Al-Mahbub","email":"a.almahbub@ais.sch.sa","eNumber":"E6097","pin":"6097","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E20232","name":"Amanullah Khan","email":"amanullah@ais.sch.sa","eNumber":"E20232","pin":"20232","subjects":["English"],"role":"teacher","hodSubjects":["English"]},{"id":"E5158","name":"Amer Mohammed","email":"amer.mohamed@ais.sch.sa","eNumber":"E5158","pin":"admin2627","subjects":["Student Counsellor"],"role":"admin"},{"id":"E5218","name":"Amr Hassanein","email":"a.hassanain@ais.sch.sa","eNumber":"E5218","pin":"5218","subjects":["English"],"role":"teacher"},{"id":"E5102","name":"Athbi Mubarrad Al-Dhafiri","email":"a.aldhfeeri@ais.sch.sa","eNumber":"E5102","pin":"5102","subjects":["Arabic"],"role":"teacher"},{"id":"E6031","name":"Ehab Ben Habib Al-Zawawi","email":"i.azouaoui@ais.sch.sa","eNumber":"E6031","pin":"6031","subjects":["English"],"role":"teacher"},{"id":"E5226","name":"Ehab Fathy Ismail","email":"e.fathy@ais.sch.sa","eNumber":"E5226","pin":"5226","subjects":["Mathematics"],"role":"teacher"},{"id":"E5105","name":"Hamza Alansary","email":"hamza.alansary@ais.sch.sa","eNumber":"E5105","pin":"admin2627","subjects":["Student Supervisor"],"role":"admin"},{"id":"E5225","name":"Hanan Abulhassan","email":"abul.hassan@ais.sch.sa","eNumber":"E5225","pin":"5225","subjects":["English"],"role":"teacher"},{"id":"E6034","name":"Ibrahim Abdullah Mohammed Al-Sanad","email":"i.alsanad@ais.sch.sa","eNumber":"E6034","pin":"6034","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5214","name":"Ibrahim Mahmoud Darwish","email":"i.darwish@ais.sch.sa","eNumber":"E5214","pin":"5214","subjects":["Science"],"role":"teacher"},{"id":"E5811","name":"Izhar Shafi","email":"i.shafi@ais.sch.sa","eNumber":"E5811","pin":"5811","subjects":["CCP"],"role":"teacher"},{"id":"E6030","name":"Karim Jamil Salama","email":"k.salama@ais.sch.sa","eNumber":"E6030","pin":"6030","subjects":["English"],"role":"teacher"},{"id":"E5753","name":"Khaled Yousry Othman Ramadan","email":"khaled.y@ais.sch.sa","eNumber":"E5753","pin":"5753","subjects":["Science"],"role":"teacher"},{"id":"E5108","name":"Mahmoud Hassan El-Sayed Emara","email":"m.emara@ais.sch.sa","eNumber":"E5108","pin":"5108","subjects":["Arabic"],"role":"teacher"},{"id":"E6037","name":"Mahmoud Ibrahim Hussein Salama","email":"m.salama@ais.sch.sa","eNumber":"E6037","pin":"6037","subjects":["English"],"role":"teacher"},{"id":"E5181","name":"Marc Leacock","email":"marc.l@ais.sch.sa","eNumber":"E5181","pin":"admin2627","subjects":["Administrative Deputy"],"role":"admin"},{"id":"E5830","name":"Mohamed El-Dardery Mohyeldin","email":"m.mohyeldin@ais.sch.sa","eNumber":"E5830","pin":"5830","subjects":["Mathematics"],"role":"teacher"},{"id":"E5982","name":"Mohammed Abdul Mateen","email":"m.abdulmateen@ais.sch.sa","eNumber":"E5982","pin":"5982","subjects":["CCP"],"role":"teacher"},{"id":"E4982","name":"Mohammed Abdullah Al-Haj","email":"ma.alansary@ais.sch.sa","eNumber":"E4982","pin":"4982","subjects":["Islamic Studies"],"role":"teacher"},{"id":"E5124","name":"Mohammed Abdullah Ibrahim","email":"m.ibrahim@ais.sch.sa","eNumber":"E5124","pin":"5124","subjects":["Mathematics"],"role":"teacher"},{"id":"E6069","name":"Mohammed Ahmed Mohammed Abdulkhaleq","email":"mohamed.ahmed@ais.sch.sa","eNumber":"E6069","pin":"6069","subjects":["Physics"],"role":"teacher"},{"id":"E6070","name":"Mohammed Ashraf Salouma","email":"m.saloma@ais.sch.sa","eNumber":"E6070","pin":"6070","subjects":["Chemistry"],"role":"teacher"},{"id":"E5104","name":"Mohammed Aslam Shah","email":"m.shah@ais.sch.sa","eNumber":"E5104","pin":"5104","subjects":["Computer Science"],"role":"teacher"},{"id":"staff-elnajjar","name":"Mohammed El Najjar","email":"m.elnajjar@ais.sch.sa","eNumber":"","pin":"966","subjects":["Science"],"role":"teacher","hodSubjects":["Science","Biology","Chemistry","Physics"]},{"id":"E5092","name":"Mohammed Hamdi Abdulrahman Qaraqaz","email":"m.qarqaz@ais.sch.sa","eNumber":"E5092","pin":"5092","subjects":["English"],"role":"teacher"},{"id":"E6029","name":"Mohammed Hussein Taha Al-Effendi","email":"m.elafandy@ais.sch.sa","eNumber":"E6029","pin":"6029","subjects":["Mathematics"],"role":"teacher"},{"id":"E4987","name":"Mohammed Jamal Abu Khadra","email":"m.aboukhadra@ais.sch.sa","eNumber":"E4987","pin":"4987","subjects":["Mathematics"],"role":"teacher"},{"id":"E5183","name":"Moulay Mohammed Belhaj Mohammed","email":"mouley.m@ais.sch.sa","eNumber":"E5183","pin":"5183","subjects":["Mathematics"],"role":"teacher"},{"id":"E5663","name":"Musa Shaleem Mohammed","email":"m.shaleem@ais.sch.sa","eNumber":"E5663","pin":"5663","subjects":["Islamic Studies (English)"],"role":"teacher"},{"id":"E20567","name":"Naif Ahmed Qasem Sharahil","email":"n.ahmed@ais.sch.sa","eNumber":"E20567","pin":"20567","subjects":["Islamic Studies","Quran"],"role":"teacher","hodSubjects":["Islamic Studies","Quran"]},{"id":"E6057","name":"Radwan Suleiman Ali Ibrahim","email":"rodwan.s@ais.sch.sa","eNumber":"E6057","pin":"6057","subjects":["Chemistry"],"role":"teacher"},{"id":"E5036","name":"Raiyan Anwar","email":"r.anwar@ais.sch.sa","eNumber":"E5036","pin":"5036","subjects":["CCP"],"role":"admin"},{"id":"E5175","name":"Sadiqullah Sharif","email":"sadiqullah.s@ais.sch.sa","eNumber":"E5175","pin":"5175","subjects":["Business Administration","English"],"role":"teacher"},{"id":"E5053","name":"Saeed Abdelmoez Mohammed Shaheen","email":"s.shaheen@ais.sch.sa","eNumber":"E5053","pin":"5053","subjects":["Physical Education"],"role":"teacher"},{"id":"E5704","name":"Saeed Ahmed Rahmat","email":"s.rehmat@ais.sch.sa","eNumber":"E5704","pin":"5704","subjects":["English"],"role":"teacher"},{"id":"E5956","name":"Saeed Hassan Ali Gilani","email":"s.gillani@ais.sch.sa","eNumber":"E5956","pin":"5956","subjects":["Mathematics"],"role":"teacher"},{"id":"E20539","name":"Syed Tahir Raza","email":"s.tahir@ais.sch.sa","eNumber":"E20539","pin":"20539","subjects":["Computer Science"],"role":"teacher","hodSubjects":["Computer"]},{"id":"E4965","name":"Syed Tauseef Hussaini","email":"s.hussaini@ais.sch.sa","eNumber":"E4965","pin":"4965","subjects":["CCP"],"role":"teacher"},{"id":"E5109","name":"Tarek Shehata Zuhairi","email":"t.zohiry@ais.sch.sa","eNumber":"E5109","pin":"5109","subjects":["Arabic"],"role":"teacher"},{"id":"E5950","name":"Wael Abdulqader Muflih Abdulrahim","email":"w.abdelrahim@ais.sch.sa","eNumber":"E5950","pin":"5950","subjects":["Computer Science"],"role":"teacher"},{"id":"E6085","name":"Yasir Khan","email":"yasir.khan@ais.sch.sa","eNumber":"E6085","pin":"6085","subjects":["Biology"],"role":"teacher"}] };
 function staffDiff() {
   const have = Object.fromEntries(state.staff.map(s => [s.id, s]));
   const add = [], upd = [];
@@ -3288,6 +3545,7 @@ function staffDiff() {
     const ch = {};
     ['name', 'email', 'eNumber', 'pin'].forEach(k => { if (String(cur[k] || '') !== String(r[k])) ch[k] = r[k]; });
     if ((cur.subjects || []).join('|') !== r.subjects.join('|')) ch.subjects = r.subjects;
+    if (r.hodSubjects && (cur.hodSubjects || []).join('|') !== r.hodSubjects.join('|')) ch.hodSubjects = r.hodSubjects;
     if (Object.keys(ch).length) upd.push({ id: r.id, ch });
   });
   const ids = new Set(STAFF_LIST.staff.map(r => r.id));
@@ -3307,6 +3565,7 @@ async function applyStaffUpdate() {
   state.staffBusy = true; render();
   const jobs = d.add.map(r => async () => { // if the account exists after all, keep its role and classes
     const ref = state.db.doc('staff/' + r.id), base = { name: r.name, email: r.email, eNumber: r.eNumber, pin: r.pin, subjects: r.subjects };
+    if (r.hodSubjects) base.hodSubjects = r.hodSubjects;
     const snap = await ref.get().catch(() => null);
     return snap && snap.exists ? ref.update(base) : ref.set(Object.assign({ role: r.role || 'teacher', classes: ['ALL'] }, base));
   })
@@ -3366,6 +3625,7 @@ function renderEditStaffModal() {
     '<div class="field" style="margin-bottom:10px;"><label>Email</label><input id="sfForm_email" value="' + escapeHtml(s.email) + '"></div>' +
     '<div class="field" style="margin-bottom:10px;"><label>E-Number</label><input id="sfForm_enum" value="' + escapeHtml(s.eNumber) + '" placeholder="e.g. E5673" oninput="sfEnumTyped(this.value)"></div>' +
     '<div class="field" style="margin-bottom:10px;"><label>Subjects (comma-separated)</label><input id="sfForm_subjects" value="' + escapeHtml(s.subjects.join(', ')) + '" placeholder="e.g. Math, Science"></div>' +
+    '<div class="field" style="margin-bottom:10px;"><label>Head of Department for <span class="subtle">(optional, comma-separated)</span></label><input id="sfForm_hod" value="' + escapeHtml((s.hodSubjects || []).join(', ')) + '" placeholder="e.g. Mathematics — sees every class and teacher in these subjects"></div>' +
     '<div class="field" style="margin-bottom:10px;"><label>Classes</label>' +
       '<label style="display:block;margin-bottom:6px;font-size:13px;"><input type="checkbox" id="sfForm_allClasses" onchange="toggleAllClasses(this.checked)"' + (allChecked ? ' checked' : '') + '> All classes</label>' +
       '<div>' + classCheckboxes + '</div>' +
@@ -3380,6 +3640,7 @@ async function saveStaff(mode) {
   const email = document.getElementById('sfForm_email').value.trim();
   const eNumber = document.getElementById('sfForm_enum').value.trim();
   const subjects = document.getElementById('sfForm_subjects').value.split(',').map(s => s.trim()).filter(Boolean);
+  const hodSubjects = ((document.getElementById('sfForm_hod') || {}).value || '').split(',').map(s => s.trim()).filter(Boolean);
   const allClasses = document.getElementById('sfForm_allClasses').checked;
   const classes = allClasses ? ['ALL'] : Array.from(document.querySelectorAll('.classCheckbox:checked')).map(cb => cb.value);
   const role = document.getElementById('sfForm_role').value;
@@ -3389,7 +3650,7 @@ async function saveStaff(mode) {
   const eId = /^E?\d{3,6}$/i.test(eNumber) ? 'E' + eNumber.replace(/^E/i, '') : '';
   const id = mode === 'new' ? (eId && !state.staff.some(x => x.id === eId) ? eId : 'staff-' + Date.now()) : mode;
   try {
-    await state.db.doc('staff/' + id).set({ name, email, eNumber, subjects, classes, role, pin });
+    await state.db.doc('staff/' + id).set({ name, email, eNumber, subjects, classes, role, pin, hodSubjects });
     toast('Saved.');
   } catch (e) { toast('Could not save.'); console.error(e); return; }
   state.editingStaff = null;
@@ -3411,6 +3672,7 @@ function ensureConfigDraft() {
       recognitionTypes: recognitionTypes().map(r => Object.assign({}, r)),
       severity: Object.assign({}, severitySettings()),
       interventionBelow: interventionBelow(),
+      settleGraceMin: settleGraceMin(),
       quickNotes: Object.fromEntries(conductCategories().map(c => [c.key, quickNotesFor(c.label).map(l => { const q = qnParts(l); return q.ar !== q.en ? q.en + ' | ' + q.ar : q.en; })])),
     };
   }
@@ -3457,6 +3719,11 @@ function renderSettingsTab() {
       '<textarea class="note qn-box" id="qn_' + escapeHtml(c.key) + '" rows="6" oninput="updateQuickNotes(\'' + jsAttr(c.key) + '\', this.value)">' + escapeHtml(((draft.quickNotes || {})[c.key] || []).join('\n')) + '</textarea></div>').join('') + '</div>' +
   '</div>' +
   '<div class="card">' +
+    '<h2>⏱ Settle-down grace time</h2>' +
+    '<div class="sev-set">A class that settles within <input type="number" min="0" max="15" step="0.5" id="settleGrace" value="' + draft.settleGraceMin + '" oninput="updateSettleGrace()"> minutes loses nothing. Past that, the whole time counts from the start at 1 point per minute: with 2 minutes, 2:00.01 = −2 and 3:30 = −3.5; with 5 minutes, 5:00.01 = −5.</div>' +
+    '<div class="subtle">Applies to every timing this week and in past weeks shown in reports. Default: 2 minutes. Set 0 for no grace time.</div>' +
+  '</div>' +
+  '<div class="card">' +
     '<h2>Needs Intervention</h2>' +
     '<div class="sev-set">Show students with fewer than ' +
       '<input type="number" min="1" max="100" id="ivBelow" value="' + draft.interventionBelow + '" oninput="updateIntervention()"> points in a week on the Needs Intervention list.</div>' +
@@ -3499,6 +3766,10 @@ function removeConfigRow(kind, idx) {
   else { if (draft.recognitionTypes.length <= 1) return; draft.recognitionTypes.splice(idx, 1); }
   render();
 }
+function updateSettleGrace() {
+  const v = parseFloat(document.getElementById('settleGrace').value);
+  if (Number.isFinite(v)) ensureConfigDraft().settleGraceMin = Math.min(15, Math.max(0, v));
+}
 function updateIntervention() {
   const v = parseInt(document.getElementById('ivBelow').value, 10);
   if (Number.isFinite(v)) ensureConfigDraft().interventionBelow = v;
@@ -3529,7 +3800,9 @@ async function saveConfig() {
       severity: { urgentAbove: sev.urgentAbove, notableBelow: sev.notableBelow },
       teacherColumns: (state.config && state.config.teacherColumns) || {},
       quickNotes: Object.fromEntries(conductCats.map(c => [c.key, ((draft.quickNotes || {})[c.key] || quickNotesFor(c.label))])),
-      interventionBelow: Math.min(100, Math.max(1, draft.interventionBelow || DEFAULT_INTERVENTION_BELOW)) });
+      interventionBelow: Math.min(100, Math.max(1, draft.interventionBelow || DEFAULT_INTERVENTION_BELOW)),
+      settleGraceMin: Number.isFinite(+draft.settleGraceMin) ? Math.min(15, Math.max(0, +draft.settleGraceMin)) : DEFAULT_SETTLE_GRACE });
+    if (Number.isFinite(+draft.settleGraceMin)) state.config = Object.assign({}, state.config, { settleGraceMin: Math.min(15, Math.max(0, +draft.settleGraceMin)), interventionBelow: draft.interventionBelow || state.config && state.config.interventionBelow });
     state.configDraft = null; // live subscription will now repopulate state.config with the saved version
     toast('Settings saved.');
     render();
@@ -3542,7 +3815,7 @@ function renderReportsPage(app, role) {
   app.innerHTML = renderTopbar('reports') + '<div class="container">' +
     '<h2 style="margin:4px 4px 14px;">Reports (all-time, cumulative)</h2>' +
     renderReportsBody(role) +
-  '</div>' + renderReportBreakdownModal();
+  '</div>' + renderReportBreakdownModal() + renderSettleDetailModal();
 }
 
 /* ============================= ADMIN MyAIS REPORTS =============================
@@ -3668,12 +3941,13 @@ function printAdminMyAis(idx) {
    Weekly rankings, MyAIS Reports (copy-ready parent messages) and the Flags Summary. */
 function setTRepTab(t) { state.tRepTab = t; render(); }
 function renderTeacherReports(app) {
-  const tab = state.tRepTab || 'record';
-  const tabs = [['record', 'list', 'Weekly record'], ['rankings', 'trophy', 'Weekly rankings'], ['myais', 'chat', 'MyAIS Reports'], ['summary', 'reports', 'Flags Summary']];
-  const seg = reportsSubnav(tabs, tab, 'setTRepTab', true);
-  const body = tab === 'rankings' ? renderWeeklyRankings() : tab === 'myais' ? renderMyAis() : tab === 'summary' ? renderReportsBody('teacher') : renderWeeklyRecord();
+  const tab = state.tRepTab || (isHod() ? 'dept' : 'record');
+  const tabs = (isHod() ? [['dept', 'reports', 'My department']] : []).concat([['record', 'list', 'Weekly record'], ['students', 'students', 'Students']]);
+  tabs.push( ['rankings', 'trophy', 'Weekly rankings'], ['myais', 'chat', 'MyAIS Reports'], ['summary', 'reports', 'Flags Summary']);
+  const seg = reportsSubnav(tabs.filter(Boolean), tab, 'setTRepTab', true);
+  const body = tab === 'dept' && isHod() ? renderDeptTab() : tab === 'rankings' ? renderWeeklyRankings() : tab === 'myais' ? renderMyAis() : tab === 'summary' ? renderReportsBody('teacher') : tab === 'students' ? renderReportsBody('teacher', true) : renderWeeklyRecord();
   app.innerHTML = renderTopbar('reports') + '<div class="container">' + seg + body + '</div>' +
-    renderReportBreakdownModal() + renderAddIncidentModal() + renderExcuseModal() + renderEvidenceModal();
+    renderReportBreakdownModal() + renderAddIncidentModal() + renderExcuseModal() + renderEvidenceModal() + renderSettleDetailModal();
 }
 function myClasses() { return state.user.classes.includes('ALL') ? CLASSES : CLASSES.filter(c => state.user.classes.includes(c)); }
 function weekOptionsHtml(sel, n) {
@@ -3701,6 +3975,54 @@ function otherSubjectsFlagged(sNumber, weekId, mySubjects) {
 function setWrWeek(v) { state.wrWeek = v; render(); }
 function setWrClass(v) { state.wrClass = v; render(); }
 function setWrSort(v) { state.wrSort = v; render(); }
+/* ============================= HEAD OF DEPARTMENT =============================
+   A teacher with hodSubjects sees every class, grade and teacher for those subjects (read only). */
+function hodSubjects(u) { u = u || state.user; const h = u && (u._own_hod || u.hodSubjects); return Array.isArray(h) ? h.filter(Boolean) : []; }
+function isHod() { return hodSubjects().length > 0; }
+function inDept(subject, dept) { const s = String(subject || '').toLowerCase(); return (dept || hodSubjects()).some(d => s.startsWith(String(d).toLowerCase())); } // 'Computer' → Computer Science; 'Science' ≠ Computer Science
+function setD(k, v) { state[k] = v; render(); }
+function renderDeptTab() {
+  const dept = hodSubjects(), dSub = state.dSubject || 'ALL', dCls = state.dClass || 'ALL', dT = state.dTeacher || '', dShow = state.dShow || 'both', dPer = state.dPeriod || 'week';
+  const wk = currentWeekId(), subs = dSub === 'ALL' ? dept : [dSub];
+  const all = allEntries().filter(x => inDept(x.e.subject, subs));
+  const list = all.filter(x => (dCls === 'ALL' || x.st.className === dCls || (dCls.length === 1 && x.st.className[0] === dCls)) && (!dT || x.e.teacherId === dT) &&
+    (dPer === 'all' || x.w === wk) && (dShow === 'both' || (dShow === 'conduct' ? x.kind !== 'rec' : x.kind === 'rec')))
+    .sort((a, b) => String(b.e.time || b.e.date || '').localeCompare(String(a.e.time || a.e.date || '')));
+  const n = { flags: 0, absences: 0, skills: 0 }; list.forEach(x => n[entryType(x)]++);
+  const sel = (k, opts, v) => '<select onchange="setD(\'' + k + '\', this.value)">' + opts.map(([a, b]) => '<option value="' + escapeHtml(a) + '"' + (a === v ? ' selected' : '') + '>' + escapeHtml(b) + '</option>').join('') + '</select>';
+  const teachers = {}; all.forEach(x => { if (x.e.teacherId) teachers[x.e.teacherId] = x.e.teacherName || x.e.teacherId; });
+  state.staff.filter(st => st.role !== 'admin' && (st.subjects || []).some(su => inDept(su, subs))).forEach(st => { teachers[st.id] = st.name; });
+  const fld = (l, h) => '<div class="field"><label>' + l + '</label>' + h + '</div>';
+  const filters = '<div class="filters">' +
+    fld('Subject', sel('dSubject', [['ALL', 'All my department (' + dept.join(', ') + ')']].concat(dept.map(d => [d, d])), dSub)) +
+    fld('Class', sel('dClass', [['ALL', 'All grades and classes'], ['7', 'Grade 7'], ['8', 'Grade 8'], ['9', 'Grade 9']].concat(CLASSES.map(c => [c, c])), dCls)) +
+    fld('Teacher', sel('dTeacher', [['', 'All teachers']].concat(Object.entries(teachers).sort((a, b) => a[1].localeCompare(b[1]))), dT)) +
+    fld('Show', sel('dShow', [['both', 'Conduct and skills'], ['conduct', 'Conduct only'], ['skills', 'Skills only']], dShow)) +
+    fld('Period', sel('dPeriod', [['week', 'This week'], ['all', 'All time']], dPer)) + '</div>';
+  // per teacher and per class summaries
+  const agg = key => { const m = {}; list.forEach(x => { const k = key(x); const o = m[k] || (m[k] = { k, flags: 0, absences: 0, skills: 0 }); o[entryType(x)]++; }); return Object.values(m); };
+  const tRows = agg(x => (x.e.teacherName || '—') + ' · ' + (x.e.subject || '—')).sort((a, b) => b.flags - a.flags || a.k.localeCompare(b.k))
+    .map(o => '<tr><td>' + escapeHtml(o.k) + '</td><td>' + o.flags + '</td><td>' + o.absences + '</td><td>' + o.skills + '</td></tr>').join('');
+  const cRows = agg(x => x.st.className).sort((a, b) => b.flags - a.flags || a.k.localeCompare(b.k))
+    .map(o => '<tr><td><b>' + o.k + '</b></td><td>' + o.flags + '</td><td>' + o.absences + '</td><td>' + o.skills + '</td></tr>').join('');
+  const tbl = (h, rows) => '<div class="scrollx"><table class="report-table dept-table"><thead><tr><th>' + h + '</th><th>Flags</th><th>Absences</th><th>Skills</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="subtle">Nothing yet.</td></tr>') + '</tbody></table></div>';
+  const shown = list.slice(0, 300);
+  const rows = shown.map(x => { const e = x.e, rk = x.kind === 'rec' ? 'rk-skill' : e.absent ? (e.excused ? 'rk-exc' : 'rk-abs') : 'rk-ded';
+    return '<div class="wr-row wr-bright le-row ' + rk + '"><div class="wr-when"><b>' + fmtDay(e.date) + '</b><span>' + fmtTime(e.time) + '</span></div>' +
+      '<div class="wr-who"><span class="dl-who"><span class="cls-tag">' + x.st.className + '</span><b>' + escapeHtml(x.st.name) + '</b></span><span>' + x.st.id + '</span></div>' +
+      '<div class="wr-what">' + typePill(e) + '</div><div class="le-by"><b>' + escapeHtml(e.teacherName || '—') + '</b><span>' + escapeHtml(e.subject || '—') + '</span></div>' +
+      '<div class="le-note">' + (e.note ? '“' + escapeHtml(e.note) + '”' : '<span class="subtle">—</span>') + '</div></div>'; }).join('');
+  // settling-down time recorded in the department's lessons this week
+  const st = CLASSES.flatMap(c => settleEntries(c, wk)).filter(e => inDept(e.subject, subs) && (dCls === 'ALL' || e.className === dCls || (dCls.length === 1 && e.className[0] === dCls)));
+  const stTot = st.reduce((a, e) => a + (e.seconds || 0), 0);
+  return '<div class="card"><h2 style="margin:0 0 4px;">My department <span class="subtle">· Head of ' + escapeHtml(dept.join(', ')) + '</span></h2>' +
+      '<div class="subtle" style="margin-bottom:10px;">Every class and grade, and every teacher, for your subjects. Read-only: each teacher edits their own entries.</div>' + filters +
+      '<div class="log-chips"><span class="log-chip lc-flags"><b>' + n.flags + '</b><span>Behaviour flags</span></span><span class="log-chip lc-absences"><b>' + n.absences + '</b><span>Absences</span></span><span class="log-chip lc-skills"><b>' + n.skills + '</b><span>Skills</span></span>' +
+      (st.length ? '<span class="log-chip lc-settle"><b>' + fmtDur(stTot) + '</b><span>settling time this week (' + st.length + ')</span></span>' : '') + '</div></div>' +
+    '<div class="lb-grid"><div class="card"><h2>By teacher</h2>' + tbl('Teacher · subject', tRows) + '</div><div class="card"><h2>By class</h2>' + tbl('Class', cRows) + '</div></div>' +
+    '<div class="card"><div class="subtle" style="margin-bottom:8px;">' + list.length + ' entr' + (list.length === 1 ? 'y' : 'ies') + ', latest first' + (list.length > shown.length ? ' · showing the latest ' + shown.length : '') + '</div>' +
+      (rows ? '<div class="wr-list"><div class="wr-row le-row wr-headrow"><div>When</div><div>Student</div><div>Entry</div><div>Given by</div><div>Note</div></div>' + rows + '</div>' : '<div class="empty-hint">No entries for these filters.</div>') + '</div>';
+}
 function renderWeeklyRecord() {
   const wk = state.wrWeek || currentWeekId(), open = weekIsOpen(wk), cls = state.wrClass || 'ALL', sort = state.wrSort || 'new';
   const curOpen = weekIsOpen(currentWeekId()), lock = new Date(weekLockTime(wk));
@@ -3729,6 +4051,15 @@ function renderWeeklyRecord() {
       '<div class="wr-x">' + (editable ? '<button class="dl-x" title="Remove this entry" aria-label="Remove" onclick="removeEntry(\'' + x.st.id + '\',\'' + wk + '\',\'' + x.kind + '\',\'' + jsAttr(key) + '\')">✕</button>' : '') + '</div>' +
     '</div>';
   }).join('');
+  const mySettle = CLASSES.flatMap(c => settleEntries(c, wk)).filter(e => e.teacherId === state.user.id && (cls === 'ALL' || e.className === cls));
+  const settleRows = mySettle.map(e => '<div class="wr-row wr-bright rk-settle">' +
+      '<div class="wr-when"><b>' + fmtDay(e.date) + '</b><span>' + fmtTime(e.time) + '</span></div>' +
+      '<div class="wr-who"><span class="dl-who"><span class="cls-tag">' + e.className + '</span><b>Whole class</b></span><span>' + escapeHtml(e.subject || '—') + '</span></div>' +
+      '<div class="wr-what"><span class="tp-settle">⏱ Settle-down ' + fmtDur(e.seconds) + ' · ' + (settleLost(e.seconds) > 0 ? '−' + fmtPct(settleLost(e.seconds)) + ' class pts' : 'within grace, 0 pts') + '</span></div>' +
+      '<div class="wr-note">' + (e.note ? '<span class="dl-note">“' + escapeHtml(e.note) + '”</span>' : '<span class="subtle">—</span>') + '</div>' +
+      '<div class="wr-other"><span class="subtle">Class score only — no student loses points</span></div>' +
+      '<div class="wr-x">' + (open ? '<button class="dl-x" title="Remove this settling time" aria-label="Remove" onclick="removeSettle(\'' + e.className + '\',\'' + wk + '\',\'' + e.id + '\')">✕</button>' : '') + '</div>' +
+    '</div>').join('');
   return '<div class="card">' +
     '<div class="wr-bar">' +
       '<div><h2 style="margin:0;">My weekly record</h2><div class="subtle">' + (curOpen && !open ? 'This past week is locked. New incidents are added to the current week. ' : '') + (open
@@ -3745,7 +4076,7 @@ function renderWeeklyRecord() {
       '<div class="wr-stats">' + [['flags', nDed, 'flag'], ['absences', nAbs, 'absence'], ['skills', nRec, 'skill']].map(([k, n, w]) =>
         '<button class="wr-chip wr-chip-' + k + (sort === k ? ' on' : '') + '" onclick="setWrSort(\'' + (sort === k ? 'new' : k) + '\')" title="' + (sort === k ? 'Back to newest first' : 'Show ' + w + 's at the top') + '"><b>' + n + '</b> ' + w + (n === 1 ? '' : 's') + '</button>').join('') + '</div>' +
     '</div>' +
-    (rows ? '<div class="wr-list"><div class="wr-row wr-headrow"><div>When</div><div>Student</div><div>Entry</div><div>Notes</div><div>Other subjects</div><div></div></div>' + rows + '</div>'
+    (rows || settleRows ? '<div class="wr-list"><div class="wr-row wr-headrow"><div>When</div><div>Student</div><div>Entry</div><div>Notes</div><div>Other subjects</div><div></div></div>' + settleRows + rows + '</div>'
           : '<div class="empty-hint">No entries from you ' + (wk === currentWeekId() ? 'yet this week' : 'in this week') + '.</div>') +
   '</div>';
 }
@@ -3964,6 +4295,7 @@ function renderWeeklyRankings() {
   }).join('');
   return '<div class="subtle" style="margin:0 4px 10px;">Week of ' + formatWeekLabel(wk) + ' · live</div>' +
     '<div class="lb-grid">' + classCard('7') + classCard('8') + classCard('9') + '</div>' +
+    '<div class="lb-grid">' + ['7', '8', '9'].map(x => settleRankCard(wk, x, 'Grade ' + x + ' · fastest to settle')).join('') + '</div>' +
     '<div class="card"><h2>Needs Intervention <span class="subtle">(below ' + interventionBelow() + ' pts)</span></h2>' + bottomRows + '</div>' +
     '<h2 style="margin:18px 4px 8px;">Skills · top 10 <span class="subtle" style="font-weight:600;">(all grades together)</span></h2>' +
     '<div class="lb-grid">' + skillCards + '</div>';
@@ -4096,7 +4428,13 @@ function _computeReportData(role) {
     r.weekFlags = wk.length;
     r.sev = severityFor(r.weekFlags);
   });
-  if (state.rSort === 'severity') {
+  const nm = (a, b) => a.st.name.localeCompare(b.st.name), byFlags = (a, b) => (b.total > 0) - (a.total > 0) || (a.total > 0 ? b.total - a.total : 0) || nm(a, b);
+  const srt = state.rSort || 'flags';
+  if (srt === 'flags') rows.sort(byFlags);
+  else if (srt === 'name') rows.sort(nm);
+  else if (srt === 'class') rows.sort((a, b) => a.st.className.localeCompare(b.st.className) || nm(a, b));
+  else if (srt === 'grade') rows.sort((a, b) => a.st.className[0].localeCompare(b.st.className[0]) || byFlags(a, b));
+  if (srt === 'severity') {
     const order = { urgent: 0, severe: 1, notable: 2, none: 3 };
     rows.sort((a, b) => order[a.sev.level] - order[b.sev.level] || b.weekFlags - a.weekFlags || b.total - a.total ||
       a.st.className.localeCompare(b.st.className) || a.st.name.localeCompare(b.st.name));
@@ -4119,7 +4457,8 @@ function flagSummaryTable(items, labels, grand, isTeacherTable) {
   return '<div class="scrollx"><table class="flag-sum' + (isTeacherTable ? ' teachers' : '') + '"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
 }
 
-function renderReportsBody(role) {
+const REPORT_SORTS = [['flags', 'Most flagged first'], ['grade', 'By grade (most flagged first)'], ['class', 'By class'], ['name', 'Alphabetical (A–Z)'], ['severity', 'Severity this week']];
+function renderReportsBody(role, studentsTab) {
   if (!state.rClass) state.rClass = 'ALL';
   if (!state.rSubject) state.rSubject = 'ALL';
   const isAdmin = role === 'admin';
@@ -4171,7 +4510,7 @@ function renderReportsBody(role) {
     (isAdmin && showFlags ? '<td class="col-cat">' + R.rows.reduce((n, r) => n + r.absences, 0) + '</td>' : '') +
     (showSkills ? '<td class="col-cat">' + R.rows.reduce((n, r) => n + r.skills, 0) + '</td>' : '') + (vis('severity') ? '<td></td>' : '') + (vis('subjects') ? '<td></td>' : '') + (showIv ? '<td></td>' : '') + '</tr>';
   const sv = severitySettings();
-  const summaryView = !isAdmin || state.rView === 'summary'; // teachers: their Weekly record replaces Student Flags
+  const summaryView = isAdmin ? state.rView === 'summary' : !studentsTab; // teachers: Flags Summary tab, or the Students tab (the table)
   const weeklyView = isAdmin && state.rView === 'weekly', myaisView = isAdmin && state.rView === 'myais';
 
   const tableHtml = '<div class="card">' +
@@ -4215,7 +4554,7 @@ function renderReportsBody(role) {
     if (state.rRange === 'custom') { filters.push(fld('From', '<input type="date" value="' + (state.rFrom || '') + '" onchange="setRDate(\'rFrom\', this.value)">')); filters.push(fld('To', '<input type="date" value="' + (state.rTo || '') + '" onchange="setRDate(\'rTo\', this.value)">')); }
   }
   if (logsView) filters.push(fld('Layout', sel('setRLogMode', [['students', 'By student'], ['entries', 'Every entry (latest first)']], entriesMode ? 'entries' : 'students')));
-  if (logsView && !entriesMode) filters.push(fld('Order', sel('setRSort', [['name', 'Class & name'], ['severity', 'Severity (most severe first)']], state.rSort === 'severity' ? 'severity' : 'name')));
+  if ((logsView && !entriesMode) || studentsTab) filters.push(fld('Sort', sel('setRSort', REPORT_SORTS, state.rSort || 'flags')));
   if (statsView) statsFilters(filters, fld);
   const actions = weeklyView ? summaryActions() : statsView ? '' : '<button class="btn small" onclick="exportReportsXLSX()">⬇ Download Excel report</button>';
   const sub = isAdmin ? reportsSubnav([['table', 'list', 'All Logs'], ['summary', 'reports', 'Flags Summary'], ['skills', 'star', 'Skills Summary'], ['weekly', 'summary', 'Weekly Summary'], ['stats', 'trend', 'Statistics']],
@@ -5354,7 +5693,7 @@ function renderHallwayTab(role) {
       (on.includes(i) ? '● Showing' : '○ Hidden') + '</button></div></div>').join('');
   const themes = DISP_THEMES.map(t => '<button class="theme-chip' + (state.disp.theme === t.id ? ' active' : '') + '" onclick="setDispTheme(\'' + t.id + '\')">' +
     '<span class="theme-sw" style="background:' + t.sw + '"></span>' + t.name + '</button>').join('');
-  return '<div class="card"><h2>' + (teacher ? 'Leaderboard' : 'Hallway Display') + '</h2>' +
+  return '<div class="card"><h2>' + 'Leaderboard' + '</h2>' +
       '<div class="subtle">' + (teacher
         ? 'Show the live leaderboards full screen at the end of a lesson. Only positive rankings are shown.'
         : 'A live showcase for corridor screens. It updates by itself as teachers log. Only positive rankings are shown; Needs Intervention never appears on the display.') + '</div>' +
@@ -6173,7 +6512,7 @@ const AR = {
   'Recommended Intervention': 'التدخّل المقترح', 'Flags by Subject': 'المخالفات حسب المادة',
   'Which subjects are flagging most, highest first.': 'المواد الأكثر تسجيلًا للمخالفات، الأعلى أولًا.', '% of all flags': '% من جميع المخالفات',
   'Students flagged': 'الطلاب المسجّلون', 'No entries.': 'لا توجد إدخالات.',
-  'Hallway Display': 'شاشة الممر', 'Show the live leaderboards full screen at the end of a lesson. Only positive rankings are shown.':
+  'Hallway Display': 'شاشة الممر', 'Settle-down timer': 'مؤقت الاستقرار', 'My department': 'قسمي', 'By teacher': 'حسب المعلم', 'By class': 'حسب الفصل', 'Submit': 'إرسال', 'Resume': 'استئناف', 'Discard': 'تجاهل', 'Press Stop when the class is settled, books out and ready.': 'اضغط إيقاف عندما يستقر الفصل وتخرج الكتب ويكون جاهزاً.', 'Most flagged first': 'الأكثر ملاحظات أولاً', 'By grade (most flagged first)': 'حسب الصف (الأكثر ملاحظات أولاً)', 'By class': 'حسب الشعبة', 'Alphabetical (A–Z)': 'أبجدياً', 'Severity this week': 'الشدة هذا الأسبوع', 'Absent': 'غائب', 'Sort': 'ترتيب', 'Show the live leaderboards full screen at the end of a lesson. Only positive rankings are shown.':
     'اعرض لوحات الصدارة المباشرة بملء الشاشة في نهاية الحصة. تُعرض الترتيبات الإيجابية فقط.',
   'Theme': 'السمة', 'Landscape': 'أفقي', 'Portrait': 'عمودي', 'Preview': 'معاينة', 'Print PDF': 'طباعة PDF', 'Present': 'عرض',
   'Print: choose "Save as PDF" in the print dialog to get a PDF, one slide per page. If the dialog doesn\'t open, press Ctrl+P (Cmd+P on Mac) while on this tab.':
