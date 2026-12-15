@@ -1293,6 +1293,24 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .subnav { background: rgba(148,163,184,.1); border-color: rgba(148,163,184,.3); border-top-color: #f7b500; }
     :root:not([data-theme="light"]) .subnav-root, :root:not([data-theme="light"]) .subnav-btn { color: #dbe4f0; } :root:not([data-theme="light"]) .subnav-btn.active { background: #f7b500; color: #111; border-color: #d99a00; }
     :root:not([data-theme="light"]) body.role-admin .tab.active { color: #fff; border-bottom-color: #f7b500; } }
+  /* Admin: the open tab is solid admin blue with white text; its options sit underneath in a faint blue bar. Class Deck turns yellow only when you go into it. */
+  body.role-admin .tabs { border-bottom: 3px solid #2563eb !important; gap: 4px; }
+  body.role-admin .tabs .tab { border-radius: 10px 10px 0 0; border-bottom: 0 !important; padding: 10px 16px; }
+  body.role-admin .tabs .tab:hover:not(.active) { background: rgba(37,99,235,.08); color: #1d4ed8; }
+  body.role-admin .tabs .tab.active { background: #2563eb !important; color: #fff !important; }
+  body.role-admin .tabs .tab.active svg { stroke: #fff; }
+  body.role-admin .tabs .tab-deck { background: transparent; color: var(--text-dim); font-weight: 700; }
+  body.role-admin .tabs .tab-deck svg { stroke: currentColor; }
+  body.role-admin .tabs .tab-deck:hover, body.role-admin .tabs .tab-deck:active { background: #F5B800 !important; color: #0b2a55 !important; }
+  body.role-admin .subnav { background: #eff6ff !important; border: 1px solid #bfdbfe !important; border-top: 0 !important; margin-top: -16px; }
+  body.role-admin .subnav-btn { color: #1e3a8a !important; }
+  body.role-admin .subnav-btn:hover:not(.active) { background: #dbeafe !important; }
+  body.role-admin .subnav-btn.active { background: #2563eb !important; border-color: #1d4ed8 !important; color: #fff !important; box-shadow: 0 2px 6px rgba(37,99,235,.3) !important; }
+  body.role-admin .tabs + .card .seg-btn.active { background: #2563eb !important; color: #fff !important; }
+  body.role-admin .tabs + .card:has(> .seg:only-child) { background: #eff6ff; border-color: #bfdbfe; border-top: 0; border-radius: 0 0 12px 12px; margin-top: -16px; padding: 8px 10px; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) body.role-admin .subnav, :root:not([data-theme="light"]) body.role-admin .tabs + .card:has(> .seg:only-child) { background: rgba(37,99,235,.14) !important; border-color: rgba(96,165,250,.35) !important; }
+    :root:not([data-theme="light"]) body.role-admin .subnav-btn:not(.active) { color: #bfdbfe !important; } }
 
   /* bright log colours (Today's Log + a student's log), same in light and dark */
   .type-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 5px; border-radius: 999px; color: #fff; font-weight: 800; font-size: 13.5px; line-height: 1.2; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
