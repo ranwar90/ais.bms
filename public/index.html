@@ -1077,6 +1077,28 @@
   .settle-pop.running.in-grace { border-color: #16a34a; }
   .settle-pop.running.in-grace .settle-clock { color: #16a34a; }
   .settle-sub { font-size: 13px; text-align: center; color: var(--muted, #64748b); margin-bottom: 10px; }
+  .settle-pop { container-type: inline-size; }
+  .settle-top { align-items: center; cursor: move; touch-action: none; user-select: none; }
+  .settle-top b { flex: 1; }
+  .settle-fs { border: 1px solid var(--border, #e2e8f0); background: transparent; color: inherit; border-radius: 8px; width: 30px; height: 30px; font-size: 16px; line-height: 1; cursor: pointer; flex: none; }
+  .settle-fs:hover { background: rgba(0,0,0,.06); }
+  .settle-pop .settle-clock { font-size: clamp(56px, min(21cqw, 42vh), 420px); }
+  .settle-bar { position: relative; height: clamp(10px, 3.2cqw, 4.5vh); background: #e5e7eb; border-radius: 999px; margin: 6px 2px 8px; overflow: hidden; }
+  .settle-bar i { position: absolute; top: 0; bottom: 0; transition: width .2s linear; }
+  .settle-bar .g { right: 50%; background: #16a34a; border-radius: 999px 0 0 999px; }
+  .settle-bar .r { left: 50%; background: #dc2626; border-radius: 0 999px 999px 0; }
+  .settle-bar .mid { position: absolute; left: calc(50% - 1.5px); top: 0; bottom: 0; width: 3px; background: #0f172a; }
+  .settle-live { text-align: center; font-weight: 800; font-size: clamp(15px, 5.2cqw, 7vh); color: #16a34a; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+  .settle-live.lost { color: #dc2626; }
+  .settle-grip { position: absolute; left: 3px; bottom: 3px; width: 18px; height: 18px; cursor: nesw-resize; touch-action: none; background: linear-gradient(225deg, transparent 0 45%, #94a3b8 45% 52%, transparent 52% 65%, #94a3b8 65% 72%, transparent 72%); }
+  .settle-pop.full { inset: 0; width: auto; border-radius: 0; z-index: 400; display: flex; flex-direction: column; justify-content: center; padding: 4vh 6vw; border-width: 6px; }
+  .settle-pop.full .settle-top { position: absolute; top: 2vh; left: 6vw; right: 2vw; font-size: clamp(16px, 3vh, 34px); cursor: default; }
+  .settle-pop.full .settle-clock { font-size: min(27cqw, 40vh); }
+  .settle-pop.full .settle-live { font-size: min(7.5cqw, 7vh); }
+  .settle-pop.full .settle-bar { height: min(5cqw, 4.5vh); }
+  .settle-pop.full .settle-fs { width: 48px; height: 48px; font-size: 24px; }
+  .settle-pop.full .settle-stop { font-size: clamp(18px, 3.5vh, 36px); padding: 1.4vh 4vw; }
+  @media (max-width: 640px) { .settle-grip { display: none; } .settle-top { cursor: default; } .settle-pop.full { left: 0; right: 0; bottom: 0; top: 0; } }
   .settle-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .settle-stop { background: #dc2626 !important; color: #fff !important; border-color: #dc2626 !important; font-size: 18px; padding: 10px 26px; font-weight: 800; }
   .settle-note { width: 100%; margin-bottom: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 15px; }
@@ -1241,6 +1263,12 @@
   .todaylog-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .todaylog-btn b { background: #111; color: #f7b500; border-radius: 999px; padding: 0 7px; font-size: 11.5px; line-height: 18px; }
   .roster-head h2 { flex: none !important; }
+  @media (max-width: 640px) {
+    .roster-head { flex-wrap: wrap; row-gap: 8px; }
+    .roster-head .avg-split { flex-basis: 100%; order: 9; margin: -2px 0 0; text-align: right; }
+    .roster-head .avg-split br { display: none; }
+    .roster-head .avg-cap br { display: none; }
+  }
   .t-clean { --tone: #16a34a; } .t-none { --tone: #6b7280; }
   .dl-student { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: var(--text); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; text-align: left; }
   .wr-chip { font-size: 12px; color: var(--text-dim); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
@@ -2663,10 +2691,10 @@ function classAvgBadge(cls) {
   const c = computeWeekSummary(currentWeekId()).classTotals.find(x => x.className === cls);
   if (!c) return '';
   const tier = c.average < 50 ? ' danger' : c.average < 80 ? ' warn' : '';
-  return '<span class="avg-cap">class avg<br>this week</span>' +
+  return '<span class="avg-cap">class avg <br>this week</span>' +
     '<div class="avgbadge' + tier + '" title="' + cls + ' class score this week' + (c.settleMin > 0 ? ': students ' + c.studentAvg.toFixed(1) + ' − ' + fmtPct(c.settleMin) + ' settling time' : '') + '">' +
     '<span class="avg-val">' + c.average.toFixed(1) + '</span></div>' +
-    (c.settleMin > 0 ? '<span class="avg-split">students ' + c.studentAvg.toFixed(1) + '<br><b>⏱ −' + fmtPct(c.settleMin) + '</b> settling</span>' : '');
+    (c.settleMin > 0 ? '<span class="avg-split">students ' + c.studentAvg.toFixed(1) + ' <br><b>⏱ −' + fmtPct(c.settleMin) + '</b> settling</span>' : '');
 }
 /** Teaser of the current top 3 classes (shared ranks on ties). */
 function top3Tease() {
@@ -3183,26 +3211,78 @@ function renderSettleDetailModal() {
 function fmtGrace() { const g = settleGraceMin(); return g === 1 ? '1 minute' : fmtPct(g) + ' minutes'; }
 function settleLiveText(sec) {
   const left = settleGraceMin() * 60 - sec;
-  return left > 0 ? 'Grace time: ' + fmtClock(left).replace(/<[^>]+>/g, '') + ' left — after that the class loses ' + fmtPct(settleGraceMin()) + '+ points' : '−' + settleLost(sec).toFixed(2) + ' class points so far';
+  return left > 0 ? 'Grace time ' + fmtClock(left).replace(/<small>.*<\/small>/, '') : '−' + settleLost(sec).toFixed(2) + ' class points';
 }
+/* Grace bar: green shrinks from the left edge in to the middle mark over the grace time; then red grows from the middle to the right edge (full after another grace length, and stays full). */
+function settleBarW(sec) {
+  const G = settleGraceMin() * 60, span = G || 60;
+  return sec <= G ? { g: G ? (G - sec) / G * 50 : 0, r: 0 } : { g: 0, r: Math.min(50, (sec - G) / span * 50) };
+}
+function settleBar(sec) {
+  const w = settleBarW(sec);
+  return '<div class="settle-bar" aria-hidden="true"><i class="g" id="settleG" style="width:' + w.g + '%"></i><i class="r" id="settleR" style="width:' + w.r + '%"></i><b class="mid"></b></div>';
+}
+function settleUI() { if (!state.settleUI) { try { state.settleUI = JSON.parse(localStorage.getItem('g8_settle_ui') || '{}') || {}; } catch (e) { state.settleUI = {}; } } return state.settleUI; }
+function settleUISave() { const u = settleUI(); try { localStorage.setItem('g8_settle_ui', JSON.stringify({ x: u.x, y: u.y, w: u.w })); } catch (e) {} }
+/* Drag the top bar to move the box, or the corner grip to make it bigger (laptop / tablet). */
+function settleDrag(ev, mode) {
+  const u = settleUI(); if (u.full || window.innerWidth <= 640) return;
+  if (ev.target.closest('button')) return;
+  const pop = ev.target.closest('.settle-pop'); if (!pop) return;
+  ev.preventDefault();
+  const r = pop.getBoundingClientRect(), sx = ev.clientX, sy = ev.clientY;
+  const move = e => {
+    if (mode === 'move') {
+      u.x = Math.max(0, Math.min(window.innerWidth - r.width, r.left + e.clientX - sx));
+      u.y = Math.max(0, Math.min(window.innerHeight - 60, r.top + e.clientY - sy));
+    } else {
+      u.w = Math.max(260, Math.min(r.right - 8, r.width - (e.clientX - sx))); // grip on the bottom-left corner: the right edge stays put
+      u.x = r.right - u.w; u.y = r.top;
+      pop.style.width = u.w + 'px';
+    }
+    pop.style.left = u.x + 'px'; pop.style.top = u.y + 'px'; pop.style.right = 'auto';
+  };
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); settleUISave(); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+}
+function settleFull() {
+  const u = settleUI(); u.full = !u.full;
+  try {
+    if (u.full && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    if (!u.full && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+  render();
+}
+document.addEventListener('fullscreenchange', () => { const u = settleUI(); if (!document.fullscreenElement && u.full) { u.full = false; render(); } });
 function renderSettleTimer() {
-  const t = state.settle; if (!t) return '';
-  const run = !t.stoppedAt, sec = settleElapsed();
-  return '<div class="settle-pop' + (run ? ' running' : '') + (settleLost(sec) === 0 ? ' in-grace' : '') + '" role="dialog" aria-label="Settle-down timer">' +
-    '<div class="settle-top"><b>⏱ Settle-down · ' + escapeHtml(t.cls) + '</b><span>' + escapeHtml(t.subject) + '</span></div>' +
+  const t = state.settle, u = settleUI();
+  if (!t) { if (u.full) { u.full = false; try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} } return ''; }
+  const run = !t.stoppedAt, sec = settleElapsed(), lost = settleLost(sec);
+  const wide = window.innerWidth > 640 && !u.full;
+  let pos = '';
+  if (wide && u.w) pos += 'width:' + Math.min(u.w, window.innerWidth - 16) + 'px;';
+  if (wide && u.x != null) pos += 'left:' + Math.max(0, Math.min(u.x, window.innerWidth - Math.min(u.w || 300, window.innerWidth - 16))) + 'px;top:' + Math.max(0, Math.min(u.y, window.innerHeight - 80)) + 'px;right:auto;';
+  return '<div class="settle-pop' + (run ? ' running' : '') + (lost === 0 ? ' in-grace' : '') + (u.full ? ' full' : '') + '" role="dialog" aria-label="Settle-down timer"' + (pos ? ' style="' + pos + '"' : '') + '>' +
+    '<div class="settle-top" onpointerdown="settleDrag(event,\'move\')"><b>⏱ ' + escapeHtml(t.cls) + '</b><span>' + escapeHtml(t.subject) + '</span>' +
+      '<button class="settle-fs" title="' + (u.full ? 'Exit full screen' : 'Full screen') + '" aria-label="' + (u.full ? 'Exit full screen' : 'Full screen') + '" onclick="settleFull()">' + (u.full ? '✕' : '⛶') + '</button></div>' +
     '<div class="settle-clock" id="settleClock">' + fmtClock(sec) + '</div>' +
-    '<div class="settle-sub" id="settleSub">' + (run ? '<b id="settleLive">' + settleLiveText(sec) + '</b><br>Press Stop when the class is settled, books out and ready.' : (settleLost(sec) > 0 ? 'Class score −' + settleLost(sec).toFixed(2) : 'Within the ' + fmtGrace() + ' grace time — no points lost') + ' (free within ' + fmtGrace() + '; past that the whole time counts, 1 point per minute). Students\' own points are not affected.') + '</div>' +
+    settleBar(sec) +
+    '<div class="settle-live' + (lost > 0 ? ' lost' : '') + '" id="settleLive">' + (run ? settleLiveText(sec) : (lost > 0 ? '−' + lost.toFixed(2) + ' class points' : 'Within the grace time — no points lost')) + '</div>' +
     (run
       ? '<div class="settle-btns"><button class="btn settle-stop" onclick="settleStop()">■ Stop</button><button class="btn small" onclick="settleDiscard()">Cancel</button></div>'
       : '<input id="settleNote" class="settle-note" dir="auto" placeholder="Optional note, e.g. after break" value="' + escapeHtml(t.note || '') + '" oninput="state.settle.note=this.value;settleSave()">' +
         '<div class="settle-btns"><button class="btn primary" onclick="settleSubmit()">Submit</button><button class="btn small" onclick="settleResume()">Resume</button><button class="btn small" onclick="settleDiscard()">Discard</button></div>') +
+    (u.full ? '' : '<span class="settle-grip" title="Drag to resize" onpointerdown="settleDrag(event,\'size\')"></span>') +
   '</div>';
 }
 setInterval(() => {
   if (!state.settle || state.settle.stoppedAt) return;
-  const el = document.getElementById('settleClock'); if (el) el.innerHTML = fmtClock(settleElapsed());
-  const sub = document.getElementById('settleLive'); if (sub) sub.textContent = settleLiveText(settleElapsed());
-  const pop = document.querySelector('.settle-pop'); if (pop) pop.classList.toggle('in-grace', settleLost(settleElapsed()) === 0);
+  const sec = settleElapsed(), lost = settleLost(sec);
+  const el = document.getElementById('settleClock'); if (el) el.innerHTML = fmtClock(sec);
+  const sub = document.getElementById('settleLive'); if (sub) { sub.textContent = settleLiveText(sec); sub.classList.toggle('lost', lost > 0); }
+  const w = settleBarW(sec), g = document.getElementById('settleG'), r = document.getElementById('settleR');
+  if (g) g.style.width = w.g + '%'; if (r) r.style.width = w.r + '%';
+  const pop = document.querySelector('.settle-pop'); if (pop) pop.classList.toggle('in-grace', lost === 0);
 }, 47);
 settleLoad();
 /** Classes ranked by least total settling-down time this week (shared rank on equal time). */
