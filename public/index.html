@@ -1301,7 +1301,9 @@
   body.role-admin .tabs .tab.active svg { stroke: #fff; }
   body.role-admin .tabs .tab-deck { background: transparent; color: var(--text-dim); font-weight: 700; }
   body.role-admin .tabs .tab-deck svg { stroke: currentColor; }
-  body.role-admin .tabs .tab-deck:hover, body.role-admin .tabs .tab-deck:active { background: #F5B800 !important; color: #0b2a55 !important; }
+  @media (max-width: 760px) { body.role-admin .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } body.role-admin .tabs::-webkit-scrollbar { display: none; } body.role-admin .tabs .tab { white-space: nowrap; flex: none; padding: 9px 12px; } }
+  .admin-tabwrap { flex: none; padding-bottom: 0 !important; } .admin-tabwrap .tabs { margin-bottom: 0; } .admin-tabwrap + .container { padding-top: 16px; }
+  body.role-admin .tabs .tab-deck.on, body.role-admin .tabs .tab-deck:hover, body.role-admin .tabs .tab-deck:active { background: #F5B800 !important; color: #0b2a55 !important; }
   body.role-admin .subnav { background: #eff6ff !important; border: 1px solid #bfdbfe !important; border-top: 0 !important; margin-top: -16px; }
   body.role-admin .subnav-btn { color: #1e3a8a !important; }
   body.role-admin .subnav-btn:hover:not(.active) { background: #dbeafe !important; }
@@ -2591,6 +2593,9 @@ function userControls(label) {
     '<button class="btn nav slim" onclick="logout()">' + ICONS.signout + '<span>Sign out</span></button></div>';
 }
 function renderTopbar(activeSection) {
+  if (state.user.role === 'admin') // admins keep their own header and tab row, with Class Deck in yellow
+    return appHeader('<span class="role-pill">Admin</span>' + userControls(escapeHtml(state.user.name))) +
+      '<div class="container admin-tabwrap"><div class="tabs">' + adminTabs(true) + '</div></div>';
   const nav = (key, icon, label, onclick) =>
     '<button class="btn nav' + (activeSection === key ? ' active' : '') + '" onclick="' + onclick + '">' + ICONS[icon] + '<span>' + label + '</span></button>';
   return appHeader(
@@ -3531,11 +3536,7 @@ function exportSummaryCSV() {
 /* ============================= ADMIN VIEW ============================= */
 function renderAdmin(app) {
   if (state.aTab === 'master') { state.aTab = 'students'; state.sView = 'master'; }
-  const tabs = [['reports','reports','Reports'],['students','students','Student Database'],['staff','staff','Staff Database'],
-    ['settings','settings','Settings'],['hallway','trophy','Leaderboard']];
-  const tabsHtml = '<div class="tab tab-deck" onclick="openAdminDeck()">' + ICONS.deck + '<span>Class Deck</span></div>' + tabs.map(([key,icon,label]) =>
-    '<div class="tab' + (state.aTab === key ? ' active' : '') + '" onclick="setATab(\'' + key + '\')">' + ICONS[icon] + '<span>' + label + '</span></div>'
-  ).join('');
+  const tabsHtml = adminTabs(false);
 
   let body = '';
   if (state.aTab === 'reports' || state.aTab === 'summary') body = renderReportsBody('admin');
@@ -3557,6 +3558,13 @@ function renderAdmin(app) {
     renderEditStudentModal() + renderEditStaffModal() + renderReportBreakdownModal() + renderStuLogModal() + renderLetterPreview() + renderConcernPreview() + renderLetterView() + renderDisplayPreviewModal() + renderSettleDetailModal();
 }
 function setATab(t) { state.aTab = t; render(); }
+const ADMIN_TABS = [['reports','reports','Reports'],['students','students','Student Database'],['staff','staff','Staff Database'],['settings','settings','Settings'],['hallway','trophy','Leaderboard']];
+/** The admin tab row, the same everywhere for an admin. In the Class Deck the Class Deck tab is yellow and the others take you back to that admin page. */
+function adminTabs(inDeck) {
+  return '<div class="tab tab-deck' + (inDeck ? ' on' : '') + '" onclick="openAdminDeck()">' + ICONS.deck + '<span>Class Deck</span></div>' + ADMIN_TABS.map(([key, icon, label]) =>
+    '<div class="tab' + (!inDeck && state.aTab === key ? ' active' : '') + '" onclick="' + (inDeck ? 'goAdminTab' : 'setATab') + '(\'' + key + '\')">' + ICONS[icon] + '<span>' + label + '</span></div>').join('');
+}
+function goAdminTab(t) { commitPendingNotes(); state.view = 'admin'; state.aTab = t; render(); }
 /** Admins can use the Class Deck like a teacher: all classes, and every subject taught in the school. */
 function withDeckAccess(u) {
   const subs = Array.from(new Set((u._own || u.subjects || []).concat(state.staff.filter(s => s.role !== 'admin').flatMap(s => s.subjects || [])))).filter(Boolean).sort();
