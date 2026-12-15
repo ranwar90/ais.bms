@@ -1087,6 +1087,7 @@
   .settle-bar i { position: absolute; top: 0; bottom: 0; transition: width .2s linear; }
   .settle-bar .g { right: 50%; background: #16a34a; border-radius: 999px 0 0 999px; }
   .settle-bar .r { left: 50%; background: #dc2626; border-radius: 0 999px 999px 0; }
+  .settle-bar .l { right: 50%; background: #dc2626; border-radius: 999px 0 0 999px; }
   .settle-bar .mid { position: absolute; left: calc(50% - 1.5px); top: 0; bottom: 0; width: 3px; background: #0f172a; }
   .settle-live { text-align: center; font-weight: 800; font-size: clamp(15px, 5.2cqw, 7vh); color: #16a34a; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
   .settle-live.lost { color: #dc2626; }
@@ -1097,6 +1098,8 @@
   .settle-pop.full .settle-live { font-size: min(7.5cqw, 7vh); }
   .settle-pop.full .settle-bar { height: min(5cqw, 4.5vh); }
   .settle-pop.full .settle-fs { width: 48px; height: 48px; font-size: 24px; }
+  .settle-reset { font-weight: 800; }
+  .settle-pop.full .settle-reset { font-size: clamp(16px, 2.6vh, 28px); padding: 1.2vh 2.5vw; }
   .settle-pop.full .settle-stop { font-size: clamp(18px, 3.5vh, 36px); padding: 1.4vh 4vw; }
   @media (max-width: 640px) { .settle-grip { display: none; } .settle-top { cursor: default; } .settle-pop.full { left: 0; right: 0; bottom: 0; top: 0; } }
   .settle-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -1139,6 +1142,11 @@
   [dir=rtl] .swipe-abs { left: auto; right: 0; }
   [dir=rtl] .studentrow.swiped > :not(.swipe-abs) { transform: translateX(-92px); }
   @media (prefers-reduced-motion: reduce) { .studentrow > :not(.swipe-abs) { transition: none; } }
+  .pull-tab { position: absolute; left: 0; top: calc(50% - 20px); width: 15px; height: 40px; padding: 0; border: 0; border-radius: 0 9px 9px 0; background: #94a3b8; color: #fff; font: 800 15px/1 Inter, sans-serif; display: none; align-items: center; justify-content: center; cursor: pointer; z-index: 1; }
+  .pull-tab:hover { background: #64748b; }
+  [dir=rtl] .pull-tab { left: auto; right: 0; border-radius: 9px 0 0 9px; transform: scaleX(-1); }
+  [dir=rtl] .studentrow.swiped .pull-tab { transform: translateX(-92px) scaleX(-1); }
+  @media (hover: hover) and (pointer: fine) { .studentrow:hover .pull-tab, .studentrow.swiped .pull-tab { display: flex; } .studentrow { padding-left: 22px; } [dir=rtl] .studentrow { padding-left: 14px; padding-right: 22px; } }
   .tabs .tab-deck { background: #F5B800; color: #0b2a55; border-radius: 10px 10px 0 0; font-weight: 800; }
   .tabs .tab-deck svg { stroke: #0b2a55; }
   .btn.nav.admin-back { background: #2563eb; color: #fff; border-color: #2563eb; }
@@ -2480,6 +2488,7 @@ function renderTeacher(app) {
         const picked = state.tPicked.includes(st.id), absent = !!myAbsenceToday(st.id, state.tSubject);
         return '<div class="studentrow' + (state.tSelectedStudent === st.id || picked ? ' selected' : '') + (absent ? ' is-absent' : '') + (state.tSwiped === st.id ? ' swiped' : '') + '" data-sid="' + st.id + '" onclick="rowTap(\'' + st.id + '\')">' +
           '<button class="swipe-abs' + (absent ? ' undo' : '') + '" onclick="event.stopPropagation();swipeAbsent(\'' + st.id + '\')" tabindex="-1">' + (absent ? 'Remove<br>absent' : 'Absent') + '</button>' +
+          '<button class="pull-tab" onclick="event.stopPropagation();pullTab(\'' + st.id + '\')" title="' + (state.tSwiped === st.id ? 'Close' : 'Pull to show the Absent button') + '" aria-label="' + (state.tSwiped === st.id ? 'Close' : 'Show the Absent button') + '">' + (state.tSwiped === st.id ? '‹' : '›') + '</button>' +
           '<button class="pick' + (picked ? ' on' : '') + (absent ? ' abs' : '') + '" onclick="event.stopPropagation();pickCycle(\'' + st.id + '\')" ' +
             'title="' + (absent ? 'Absent today. Tap to remove the absence' : picked ? 'Selected. Tap again to mark absent' : 'Tap to select · tap twice to mark absent') + '" aria-label="Select or mark absent">' +
             (absent ? 'A' : picked ? '✓' : '') + '</button>' +
@@ -2995,6 +3004,8 @@ function nfPick(btn) {
 /* ============================= TODAY'S LOG (one student) =============================
    Every entry for the student today, newest first. My own entries are in colour and can be noted or removed;
    colleagues' entries are grey and read-only, so the counts at the top always add up. */
+/** Laptop: the small tab at the edge of a row pulls the name across to show the Absent button (click again to close). */
+function pullTab(sNumber) { state.tSwiped = state.tSwiped === sNumber ? null : sNumber; render(); }
 /** Phone: swipe a name to the right to show the grey Absent button. */
 async function swipeAbsent(sNumber) {
   state.tSwiped = null;
@@ -3142,20 +3153,65 @@ function settleEntries(cls, weekId) {
   const doc = state.points[classDocId(cls)], wk = doc && doc.settle && doc.settle[weekId];
   return Object.values(wk || {}).filter(e => e && !e.removed).sort((a, b) => String(a.time).localeCompare(String(b.time)));
 }
-function settlePenalty(cls, weekId) { return settleEntries(cls, weekId).reduce((n, e) => n + settleLost(e.seconds), 0); }
+function settlePenalty(cls, weekId) { return settleEntries(cls, weekId).reduce((n, e) => n + settleEntryLost(e), 0); }
+/* A teacher's timings for one class on one day run on from each other (the clock carries on from where it last stopped),
+   until a timing marked fresh (the teacher pressed Reset). A timing's cost is what it added to that running total. */
+function settleChain(cls, teacherId, date) {
+  const doc = state.points[classDocId(cls)], all = [];
+  Object.values((doc && doc.settle) || {}).forEach(w => Object.values(w || {}).forEach(x => { if (x && !x.removed && x.teacherId === teacherId && x.date === date) all.push(x); }));
+  return all.sort((a, b) => String(a.startedAt || a.time).localeCompare(String(b.startedAt || b.time)));
+}
+function settleOffset(e) {
+  let off = 0;
+  for (const x of settleChain(e.className, e.teacherId, e.date)) { if (x.fresh) off = 0; if (x.id === e.id) return off; off += x.seconds || 0; }
+  return 0;
+}
+function settleEntryLost(e) { const o = settleOffset(e); return settleLost(o + (e.seconds || 0)) - settleLost(o); }
+function settleResetKey(cls) { return (state.user && state.user.id) + '|' + cls + '|' + todayISO(); }
+function settleResetAt(cls) { try { return (JSON.parse(localStorage.getItem('g8_settle_reset') || '{}') || {})[settleResetKey(cls)] || ''; } catch (e) { return ''; } }
+function settleMarkReset(cls) { try { const m = JSON.parse(localStorage.getItem('g8_settle_reset') || '{}') || {}; Object.keys(m).forEach(k => { if (!k.endsWith('|' + todayISO())) delete m[k]; }); m[settleResetKey(cls)] = new Date().toISOString(); localStorage.setItem('g8_settle_reset', JSON.stringify(m)); } catch (e) {} }
+/* Where today's clock carries on from for this class (0 after a Reset). */
+function settleCarry(cls) {
+  const resetAt = settleResetAt(cls); let off = 0, after = false;
+  for (const x of settleChain(cls, state.user.id, todayISO())) {
+    if (x.fresh) off = 0;
+    off += x.seconds || 0;
+    if (resetAt && String(x.startedAt) < resetAt) off = 0; else after = true;
+  }
+  return { base: off, fresh: !!resetAt && !after };
+}
 function fmtClock(sec) { const cs = Math.max(0, Math.floor(sec * 100)), m = Math.floor(cs / 6000), s2 = Math.floor(cs / 100) % 60; return m + ':' + String(s2).padStart(2, '0') + '<small>.' + String(cs % 100).padStart(2, '0') + '</small>'; }
 function fmtDur(sec) { const cs = Math.round(sec * 100), m = Math.floor(cs / 6000), rest = (cs % 6000) / 100; return (m ? m + ' min ' : '') + (rest || !m ? rest.toFixed(2) + ' s' : ''); }
 let _settleTick = null;
 function settleSave() { try { state.settle ? localStorage.setItem('g8_settle_run', JSON.stringify(state.settle)) : localStorage.removeItem('g8_settle_run'); } catch (e) {} }
 function settleLoad() { try { const v = JSON.parse(localStorage.getItem('g8_settle_run') || 'null'); if (v && v.cls) state.settle = v; } catch (e) {} }
-function settleElapsed() { const t = state.settle; if (!t) return 0; return ((t.stoppedAt || Date.now()) - t.startedAt) / 1000; }
+function settleElapsed() { const t = state.settle; if (!t) return 0; return (t.base || 0) + ((t.stoppedAt || Date.now()) - t.startedAt) / 1000; }
 function settleStart() {
   if (!state.tClass) { toast('Choose a class first.'); return; }
   if (!state.tSubject) { toast('Choose a subject first.'); return; }
-  state.settle = { cls: state.tClass, subject: state.tSubject, startedAt: Date.now(), stoppedAt: null, note: '' };
+  const c = settleCarry(state.tClass);
+  state.settle = { cls: state.tClass, subject: state.tSubject, startedAt: Date.now(), stoppedAt: null, note: '', base: c.base, fresh: c.fresh };
   settleSave(); render();
 }
-function settleStop() { if (!state.settle) return; state.settle.stoppedAt = Date.now(); settleSave(); render(); }
+async function settleStop() {
+  const t = state.settle; if (!t) return;
+  if (!t.stoppedAt) { t.stoppedAt = Date.now(); settleSave(); render(); }
+  const total = settleElapsed(), base = t.base || 0, add = settleLost(total) - settleLost(base);
+  const ok = await appDialog({ title: 'Save this settling time?', okLabel: 'Save', cancelLabel: 'Don\'t save',
+    message: t.cls + ' · ' + t.subject + ': ' + fmtDur(total - base) + (base ? ' (clock now ' + fmtDur(total) + ' today, carried on from earlier)' : '') + '. ' +
+      (settleLost(total) > 0 ? 'Class score −' + fmtPct(add) + ' for this run.' : 'Within the ' + fmtGrace() + ' grace time — no points lost.') +
+      (base ? '' : ' Next time you start the timer for ' + t.cls + ' today, it carries on from here.') });
+  if (!state.settle) return;
+  if (ok) settleSubmit(); else { state.settle = null; settleSave(); render(); toast('Not saved — nothing recorded.'); }
+}
+async function settleReset() {
+  const t = state.settle; if (!t) return;
+  if (!(await appDialog({ title: 'Reset the timer?', message: 'The clock goes back to 0:00 with the full ' + fmtGrace() + ' grace time — use it after a break, a trip or a new lesson. Times already saved today stay recorded.', okLabel: 'Reset', cancelLabel: 'Keep going' }))) return;
+  if (!state.settle) return;
+  settleMarkReset(t.cls);
+  Object.assign(state.settle, { base: 0, fresh: true, startedAt: Date.now(), stoppedAt: null });
+  settleSave(); render(); toast('Timer reset — full grace time again.');
+}
 function settleResume() { const t = state.settle; if (!t || !t.stoppedAt) return; t.startedAt += Date.now() - t.stoppedAt; t.stoppedAt = null; settleSave(); render(); }
 async function settleDiscard() {
   if (!(await appDialog({ title: 'Discard this timing?', message: 'Nothing will be recorded for ' + state.settle.cls + '.', okLabel: 'Discard', cancelLabel: 'Keep it' }))) return;
@@ -3164,23 +3220,25 @@ async function settleDiscard() {
 async function settleSubmit() {
   const t = state.settle; if (!t) return;
   if (!t.stoppedAt) t.stoppedAt = Date.now();
-  const seconds = Math.round((t.stoppedAt - t.startedAt) / 10) / 100; // to the hundredth of a second
+  const seconds = Math.round((t.stoppedAt - t.startedAt) / 10) / 100; // this run only, to the hundredth of a second (the carried-over time is already saved)
+  const base = t.base || 0, lostNow = settleLost(base + seconds) - settleLost(base);
   if (seconds < 5) { state.settle = null; settleSave(); render(); toast('Under 5 seconds — nothing recorded.'); return; }
   const note = ((document.getElementById('settleNote') || {}).value || t.note || '').trim();
   const now = new Date(), wk = currentWeekId(), id = 'st' + newEntryId();
   const e = { id, className: t.cls, subject: t.subject, seconds, startedAt: new Date(t.startedAt).toISOString(), time: now.toISOString(), date: todayISO(),
     teacherId: state.user.id, teacherName: state.user.name, note };
+  if (t.fresh) e.fresh = true;
   const docId = classDocId(t.cls), payload = { settle: { [wk]: { [id]: e } } };
   const doc = state.points[docId] || (state.points[docId] = {});
   doc.settle = doc.settle || {}; doc.settle[wk] = Object.assign({}, doc.settle[wk], { [id]: e });
   state.settle = null; settleSave(); render();
   try { await state.db.doc('points/' + docId).update(payload); }
   catch (err) { try { await state.db.doc('points/' + docId).set(payload); } catch (err2) { console.error(err2); toast('Could not save the settling time — check the connection and try again.'); return; } }
-  toast(t.cls + ': settling time ' + fmtDur(seconds) + ' recorded (' + (settleLost(seconds) > 0 ? '−' + fmtPct(settleLost(seconds)) + ' class points' : 'within the grace time, no points lost') + ').');
+  toast(t.cls + ': settling time ' + fmtDur(seconds) + ' recorded (' + (lostNow > 0 ? '−' + fmtPct(lostNow) + ' class points' : 'within the grace time, no points lost') + ').');
 }
 async function removeSettle(cls, wk, id) {
   const e = ((state.points[classDocId(cls)] || {}).settle || {})[wk]; const x = e && e[id]; if (!x) return;
-  if (!(await appDialog({ title: 'Remove this settling time?', message: cls + ', ' + fmtDur(x.seconds) + ' on ' + fmtDay(x.date) + '. The ' + fmtPct(settleLost(x.seconds)) + ' class points come back.', okLabel: 'Remove', cancelLabel: 'Keep' }))) return;
+  if (!(await appDialog({ title: 'Remove this settling time?', message: cls + ', ' + fmtDur(x.seconds) + ' on ' + fmtDay(x.date) + '. The ' + fmtPct(settleEntryLost(x)) + ' class points come back.', okLabel: 'Remove', cancelLabel: 'Keep' }))) return;
   const upd = { removed: true, removedBy: state.user.name, removedAt: new Date().toISOString() };
   Object.assign(x, upd); render();
   try { await state.db.doc('points/' + classDocId(cls)).update({ settle: { [wk]: { [id]: upd } } }); toast('Settling time removed.'); }
@@ -3192,7 +3250,7 @@ function closeSettleDetail() { state.settleDetail = null; render(); }
 function renderSettleDetailModal() {
   const d = state.settleDetail; if (!d) return '';
   const list = settleEntries(d.cls, d.wk), bySub = {};
-  list.forEach(e => { const k = e.subject || '—'; const b = bySub[k] || (bySub[k] = { sub: k, sec: 0, lost: 0, n: 0, teachers: new Set() }); b.sec += e.seconds || 0; b.lost += settleLost(e.seconds); b.n++; b.teachers.add(e.teacherName); });
+  list.forEach(e => { const k = e.subject || '—'; const b = bySub[k] || (bySub[k] = { sub: k, sec: 0, lost: 0, n: 0, teachers: new Set() }); b.sec += e.seconds || 0; b.lost += settleEntryLost(e); b.n++; b.teachers.add(e.teacherName); });
   const subs = Object.values(bySub).sort((a, b) => b.sec - a.sec);
   const total = list.reduce((n, e) => n + (e.seconds || 0), 0), max = subs.length ? subs[0].sec : 1;
   const subRows = subs.map(b => '<div class="sd-row"><div class="sd-top"><b>' + escapeHtml(b.sub) + '</b><span>' + fmtDur(b.sec) + ' · ' + b.n + ' timing' + (b.n > 1 ? 's' : '') + ' · ' + (b.lost > 0 ? '−' + fmtPct(b.lost) + ' pts' : 'no points lost') + '</span></div>' +
@@ -3216,11 +3274,13 @@ function settleLiveText(sec) {
 /* Grace bar: green shrinks from the left edge in to the middle mark over the grace time; then red grows from the middle to the right edge (full after another grace length, and stays full). */
 function settleBarW(sec) {
   const G = settleGraceMin() * 60, span = G || 60;
-  return sec <= G ? { g: G ? (G - sec) / G * 50 : 0, r: 0 } : { g: 0, r: Math.min(50, (sec - G) / span * 50) };
+  if (sec <= G) return { g: G ? (G - sec) / G * 50 : 0, r: 0, l: 0 };
+  const over = (sec - G) / span; // red fills the right half over one grace length, then the left half over another, then the whole bar stays red
+  return { g: 0, r: Math.min(50, over * 50), l: Math.max(0, Math.min(50, (over - 1) * 50)) };
 }
 function settleBar(sec) {
   const w = settleBarW(sec);
-  return '<div class="settle-bar" aria-hidden="true"><i class="g" id="settleG" style="width:' + w.g + '%"></i><i class="r" id="settleR" style="width:' + w.r + '%"></i><b class="mid"></b></div>';
+  return '<div class="settle-bar" aria-hidden="true"><i class="g" id="settleG" style="width:' + w.g + '%"></i><i class="r" id="settleR" style="width:' + w.r + '%"></i><i class="l" id="settleL" style="width:' + w.l + '%"></i><b class="mid"></b></div>';
 }
 function settleUI() { if (!state.settleUI) { try { state.settleUI = JSON.parse(localStorage.getItem('g8_settle_ui') || '{}') || {}; } catch (e) { state.settleUI = {}; } } return state.settleUI; }
 function settleUISave() { const u = settleUI(); try { localStorage.setItem('g8_settle_ui', JSON.stringify({ x: u.x, y: u.y, w: u.w })); } catch (e) {} }
@@ -3269,9 +3329,8 @@ function renderSettleTimer() {
     settleBar(sec) +
     '<div class="settle-live' + (lost > 0 ? ' lost' : '') + '" id="settleLive">' + (run ? settleLiveText(sec) : (lost > 0 ? '−' + lost.toFixed(2) + ' class points' : 'Within the grace time — no points lost')) + '</div>' +
     (run
-      ? '<div class="settle-btns"><button class="btn settle-stop" onclick="settleStop()">■ Stop</button><button class="btn small" onclick="settleDiscard()">Cancel</button></div>'
-      : '<input id="settleNote" class="settle-note" dir="auto" placeholder="Optional note, e.g. after break" value="' + escapeHtml(t.note || '') + '" oninput="state.settle.note=this.value;settleSave()">' +
-        '<div class="settle-btns"><button class="btn primary" onclick="settleSubmit()">Submit</button><button class="btn small" onclick="settleResume()">Resume</button><button class="btn small" onclick="settleDiscard()">Discard</button></div>') +
+      ? '<div class="settle-btns"><button class="btn settle-stop" onclick="settleStop()">■ Stop</button><button class="btn small settle-reset" title="Back to 0:00 with full grace time" onclick="settleReset()">↺ Reset</button></div>'
+      : '<div class="settle-btns"><button class="btn primary" onclick="settleSubmit()">Save</button><button class="btn small" onclick="state.settle=null;settleSave();render()">Don\'t save</button></div>') +
     (u.full ? '' : '<span class="settle-grip" title="Drag to resize" onpointerdown="settleDrag(event,\'size\')"></span>') +
   '</div>';
 }
@@ -3281,7 +3340,8 @@ setInterval(() => {
   const el = document.getElementById('settleClock'); if (el) el.innerHTML = fmtClock(sec);
   const sub = document.getElementById('settleLive'); if (sub) { sub.textContent = settleLiveText(sec); sub.classList.toggle('lost', lost > 0); }
   const w = settleBarW(sec), g = document.getElementById('settleG'), r = document.getElementById('settleR');
-  if (g) g.style.width = w.g + '%'; if (r) r.style.width = w.r + '%';
+  const l = document.getElementById('settleL');
+  if (g) g.style.width = w.g + '%'; if (r) r.style.width = w.r + '%'; if (l) l.style.width = w.l + '%';
   const pop = document.querySelector('.settle-pop'); if (pop) pop.classList.toggle('in-grace', lost === 0);
 }, 47);
 settleLoad();
@@ -4135,7 +4195,7 @@ function renderWeeklyRecord() {
   const settleRows = mySettle.map(e => '<div class="wr-row wr-bright rk-settle">' +
       '<div class="wr-when"><b>' + fmtDay(e.date) + '</b><span>' + fmtTime(e.time) + '</span></div>' +
       '<div class="wr-who"><span class="dl-who"><span class="cls-tag">' + e.className + '</span><b>Whole class</b></span><span>' + escapeHtml(e.subject || '—') + '</span></div>' +
-      '<div class="wr-what"><span class="tp-settle">⏱ Settle-down ' + fmtDur(e.seconds) + ' · ' + (settleLost(e.seconds) > 0 ? '−' + fmtPct(settleLost(e.seconds)) + ' class pts' : 'within grace, 0 pts') + '</span></div>' +
+      '<div class="wr-what"><span class="tp-settle">⏱ Settle-down ' + fmtDur(e.seconds) + ' · ' + (settleEntryLost(e) > 0 ? '−' + fmtPct(settleEntryLost(e)) + ' class pts' : 'within grace, 0 pts') + '</span></div>' +
       '<div class="wr-note">' + (e.note ? '<span class="dl-note">“' + escapeHtml(e.note) + '”</span>' : '<span class="subtle">—</span>') + '</div>' +
       '<div class="wr-other"><span class="subtle">Class score only — no student loses points</span></div>' +
       '<div class="wr-x">' + (open ? '<button class="dl-x" title="Remove this settling time" aria-label="Remove" onclick="removeSettle(\'' + e.className + '\',\'' + wk + '\',\'' + e.id + '\')">✕</button>' : '') + '</div>' +
@@ -4509,7 +4569,7 @@ function _computeReportData(role) {
     r.sev = severityFor(r.weekFlags);
   });
   const nm = (a, b) => a.st.name.localeCompare(b.st.name), byFlags = (a, b) => (b.total > 0) - (a.total > 0) || (a.total > 0 ? b.total - a.total : 0) || nm(a, b);
-  const srt = state.rSort || 'flags';
+  const srt = state.rSort || 'severity';
   if (srt === 'flags') rows.sort(byFlags);
   else if (srt === 'name') rows.sort(nm);
   else if (srt === 'class') rows.sort((a, b) => a.st.className.localeCompare(b.st.className) || nm(a, b));
@@ -4537,7 +4597,7 @@ function flagSummaryTable(items, labels, grand, isTeacherTable) {
   return '<div class="scrollx"><table class="flag-sum' + (isTeacherTable ? ' teachers' : '') + '"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
 }
 
-const REPORT_SORTS = [['flags', 'Most flagged first'], ['grade', 'By grade (most flagged first)'], ['class', 'By class'], ['name', 'Alphabetical (A–Z)'], ['severity', 'Severity this week']];
+const REPORT_SORTS = [['severity', 'Severity this week'], ['flags', 'Most flagged first'], ['grade', 'By grade (most flagged first)'], ['class', 'By class'], ['name', 'Alphabetical (A–Z)']];
 function renderReportsBody(role, studentsTab) {
   if (!state.rClass) state.rClass = 'ALL';
   if (!state.rSubject) state.rSubject = 'ALL';
@@ -4634,7 +4694,7 @@ function renderReportsBody(role, studentsTab) {
     if (state.rRange === 'custom') { filters.push(fld('From', '<input type="date" value="' + (state.rFrom || '') + '" onchange="setRDate(\'rFrom\', this.value)">')); filters.push(fld('To', '<input type="date" value="' + (state.rTo || '') + '" onchange="setRDate(\'rTo\', this.value)">')); }
   }
   if (logsView) filters.push(fld('Layout', sel('setRLogMode', [['students', 'By student'], ['entries', 'Every entry (latest first)']], entriesMode ? 'entries' : 'students')));
-  if ((logsView && !entriesMode) || studentsTab) filters.push(fld('Sort', sel('setRSort', REPORT_SORTS, state.rSort || 'flags')));
+  if ((logsView && !entriesMode) || studentsTab) filters.push(fld('Sort', sel('setRSort', REPORT_SORTS, state.rSort || 'severity')));
   if (statsView) statsFilters(filters, fld);
   const actions = weeklyView ? summaryActions() : statsView ? '' : '<button class="btn small" onclick="exportReportsXLSX()">⬇ Download Excel report</button>';
   const sub = isAdmin ? reportsSubnav([['table', 'list', 'All Logs'], ['summary', 'reports', 'Flags Summary'], ['skills', 'star', 'Skills Summary'], ['weekly', 'summary', 'Weekly Summary'], ['stats', 'trend', 'Statistics']],
