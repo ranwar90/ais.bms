@@ -1080,7 +1080,7 @@
   .settle-pop { container-type: inline-size; }
   .settle-top { align-items: center; cursor: move; touch-action: none; user-select: none; }
   .settle-top b { flex: 1; }
-  .settle-fs { border: 1px solid var(--border, #e2e8f0); background: transparent; color: inherit; border-radius: 8px; width: 30px; height: 30px; font-size: 16px; line-height: 1; cursor: pointer; flex: none; }
+  .settle-fs { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border, #e2e8f0); background: transparent; color: inherit; border-radius: 8px; width: 30px; height: 30px; font-size: 16px; line-height: 1; cursor: pointer; flex: none; }
   .settle-fs:hover { background: rgba(0,0,0,.06); }
   .settle-pop .settle-clock { font-size: clamp(56px, min(21cqw, 42vh), 420px); }
   .settle-bar { position: relative; height: clamp(10px, 3.2cqw, 4.5vh); background: #e5e7eb; border-radius: 999px; margin: 6px 2px 8px; overflow: hidden; }
@@ -3193,24 +3193,15 @@ function settleStart() {
   state.settle = { cls: state.tClass, subject: state.tSubject, startedAt: Date.now(), stoppedAt: null, note: '', base: c.base, fresh: c.fresh };
   settleSave(); render();
 }
-async function settleStop() {
-  const t = state.settle; if (!t) return;
-  if (!t.stoppedAt) { t.stoppedAt = Date.now(); settleSave(); render(); }
-  const total = settleElapsed(), base = t.base || 0, add = settleLost(total) - settleLost(base);
-  const ok = await appDialog({ title: 'Save this settling time?', okLabel: 'Save', cancelLabel: 'Don\'t save',
-    message: t.cls + ' · ' + t.subject + ': ' + fmtDur(total - base) + (base ? ' (clock now ' + fmtDur(total) + ' today, carried on from earlier)' : '') + '. ' +
-      (settleLost(total) > 0 ? 'Class score −' + fmtPct(add) + ' for this run.' : 'Within the ' + fmtGrace() + ' grace time — no points lost.') +
-      (base ? '' : ' Next time you start the timer for ' + t.cls + ' today, it carries on from here.') });
-  if (!state.settle) return;
-  if (ok) settleSubmit(); else { state.settle = null; settleSave(); render(); toast('Not saved — nothing recorded.'); }
-}
+function settleStop() { const t = state.settle; if (!t || t.stoppedAt) return; t.stoppedAt = Date.now(); settleSave(); render(); }
 async function settleReset() {
   const t = state.settle; if (!t) return;
-  if (!(await appDialog({ title: 'Reset the timer?', message: 'The clock goes back to 0:00 with the full ' + fmtGrace() + ' grace time — use it after a break, a trip or a new lesson. Times already saved today stay recorded.', okLabel: 'Reset', cancelLabel: 'Keep going' }))) return;
+  if (!(await appDialog({ title: 'Reset the timer?', message: 'Back to 0:00 with the full grace time.', okLabel: 'Reset', cancelLabel: 'Cancel' }))) return;
   if (!state.settle) return;
   settleMarkReset(t.cls);
+  if (t.stoppedAt) { state.settle = null; settleSave(); render(); toast('Timer reset.'); return; } // stopped: close it; the next start begins at 0:00
   Object.assign(state.settle, { base: 0, fresh: true, startedAt: Date.now(), stoppedAt: null });
-  settleSave(); render(); toast('Timer reset — full grace time again.');
+  settleSave(); render(); toast('Timer reset.');
 }
 function settleResume() { const t = state.settle; if (!t || !t.stoppedAt) return; t.startedAt += Date.now() - t.stoppedAt; t.stoppedAt = null; settleSave(); render(); }
 async function settleDiscard() {
@@ -3234,7 +3225,7 @@ async function settleSubmit() {
   state.settle = null; settleSave(); render();
   try { await state.db.doc('points/' + docId).update(payload); }
   catch (err) { try { await state.db.doc('points/' + docId).set(payload); } catch (err2) { console.error(err2); toast('Could not save the settling time — check the connection and try again.'); return; } }
-  toast(t.cls + ': settling time ' + fmtDur(seconds) + ' recorded (' + (lostNow > 0 ? '−' + fmtPct(lostNow) + ' class points' : 'within the grace time, no points lost') + ').');
+  toast('Saved' + (lostNow > 0 ? ' · −' + fmtPct(lostNow) + ' class points' : '') + '.');
 }
 async function removeSettle(cls, wk, id) {
   const e = ((state.points[classDocId(cls)] || {}).settle || {})[wk]; const x = e && e[id]; if (!x) return;
@@ -3324,13 +3315,13 @@ function renderSettleTimer() {
   if (wide && u.x != null) pos += 'left:' + Math.max(0, Math.min(u.x, window.innerWidth - Math.min(u.w || 300, window.innerWidth - 16))) + 'px;top:' + Math.max(0, Math.min(u.y, window.innerHeight - 80)) + 'px;right:auto;';
   return '<div class="settle-pop' + (run ? ' running' : '') + (lost === 0 ? ' in-grace' : '') + (u.full ? ' full' : '') + '" role="dialog" aria-label="Settle-down timer"' + (pos ? ' style="' + pos + '"' : '') + '>' +
     '<div class="settle-top" onpointerdown="settleDrag(event,\'move\')"><b>⏱ ' + escapeHtml(t.cls) + '</b><span>' + escapeHtml(t.subject) + '</span>' +
-      '<button class="settle-fs" title="' + (u.full ? 'Exit full screen' : 'Full screen') + '" aria-label="' + (u.full ? 'Exit full screen' : 'Full screen') + '" onclick="settleFull()">' + (u.full ? '✕' : '⛶') + '</button></div>' +
+      '<button class="settle-fs" title="' + (u.full ? 'Exit full screen' : 'Full screen') + '" aria-label="' + (u.full ? 'Exit full screen' : 'Full screen') + '" onclick="settleFull()">' + (u.full ? '✕' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>') + '</button></div>' +
     '<div class="settle-clock" id="settleClock">' + fmtClock(sec) + '</div>' +
     settleBar(sec) +
-    '<div class="settle-live' + (lost > 0 ? ' lost' : '') + '" id="settleLive">' + (run ? settleLiveText(sec) : (lost > 0 ? '−' + lost.toFixed(2) + ' class points' : 'Within the grace time — no points lost')) + '</div>' +
+    '<div class="settle-live' + (lost > 0 ? ' lost' : '') + '" id="settleLive">' + (run ? settleLiveText(sec) : (lost > 0 ? '−' + lost.toFixed(2) + ' class points' : 'No points lost')) + '</div>' +
     (run
       ? '<div class="settle-btns"><button class="btn settle-stop" onclick="settleStop()">■ Stop</button><button class="btn small settle-reset" title="Back to 0:00 with full grace time" onclick="settleReset()">↺ Reset</button></div>'
-      : '<div class="settle-btns"><button class="btn primary" onclick="settleSubmit()">Save</button><button class="btn small" onclick="state.settle=null;settleSave();render()">Don\'t save</button></div>') +
+      : '<div class="settle-btns"><button class="btn primary" onclick="settleSubmit()">Save</button><button class="btn small" onclick="state.settle=null;settleSave();render()">Don\'t save</button><button class="btn small settle-reset" title="Back to 0:00 with full grace time" onclick="settleReset()">↺ Reset</button></div>') +
     (u.full ? '' : '<span class="settle-grip" title="Drag to resize" onpointerdown="settleDrag(event,\'size\')"></span>') +
   '</div>';
 }
