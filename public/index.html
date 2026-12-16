@@ -1302,6 +1302,7 @@
   body.role-admin .tabs .tab-deck { background: transparent; color: var(--text-dim); font-weight: 700; }
   body.role-admin .tabs .tab-deck svg { stroke: currentColor; }
   @media (max-width: 760px) { body.role-admin .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } body.role-admin .tabs::-webkit-scrollbar { display: none; } body.role-admin .tabs .tab { white-space: nowrap; flex: none; padding: 9px 12px; } }
+  .top3-sk { font-style: normal; font-weight: 800; font-size: 12px; color: #b45309; margin-left: 4px; }
   .admin-tabwrap { flex: none; padding-bottom: 0 !important; } .admin-tabwrap .tabs { margin-bottom: 0; } .admin-tabwrap + .container { padding-top: 16px; }
   body.role-admin .tabs .tab-deck.on, body.role-admin .tabs .tab-deck:hover, body.role-admin .tabs .tab-deck:active { background: #F5B800 !important; color: #0b2a55 !important; }
   body.role-admin .subnav { background: #eff6ff !important; border: 1px solid #bfdbfe !important; border-top: 0 !important; margin-top: -16px; }
@@ -2733,7 +2734,7 @@ function top3Tease() {
   const top = computeWeekSummary(currentWeekId()).classTotals.filter(c => c.rank <= 3).slice(0, 5);
   if (!top.length) return '';
   return '<div class="top3"><span class="top3-label">Top 3 this week</span>' + top.map(c =>
-    '<span class="top3-chip r' + Math.min(c.rank, 3) + '"><b>' + c.rank + '</b>' + c.className + '<em>' + c.average.toFixed(1) + '</em></span>').join('') + '</div>';
+    '<span class="top3-chip r' + Math.min(c.rank, 3) + '"><b>' + c.rank + '</b>' + c.className + '<em>' + c.average.toFixed(1) + '</em>' + (c.recognitions ? '<i class="top3-sk" title="Skills recognitions this week">★' + c.recognitions + '</i>' : '') + '</span>').join('') + '</div>';
 }
 let _skillsTouchY = null;
 function skillsTouchStart(e) { _skillsTouchY = e.touches[0].clientY; }
@@ -2798,7 +2799,9 @@ function dismissRecogNote() { state.tPendingRecog = null; state.tRecogNoteDraft 
 
 function goHome() { commitPendingNotes(); state.tView = 'home'; render(); }
 function goReports() { commitPendingNotes(); state.tView = 'reports'; render(); }
-function goHallway() { commitPendingNotes(); state.tView = 'hallway'; render(); }
+function goHallway() { commitPendingNotes(); state.tView = 'hallway'; render(); liveSync(); }
+/** On the live site: pull everyone's latest logs straight away (and keep refreshing every 15 s while a leaderboard is open). */
+function liveSync() { try { if (window.netlifyAuth && window.netlifyAuth.sync) window.netlifyAuth.sync(); } catch (e) {} }
 function backToDashboard() { state.tView = 'dashboard'; render(); }
 
 /** Homepage (teacher "Home" nav item): Top 10 classes by AVERAGE, Needs Intervention,
@@ -3557,7 +3560,7 @@ function renderAdmin(app) {
     '</div>' +
     renderEditStudentModal() + renderEditStaffModal() + renderReportBreakdownModal() + renderStuLogModal() + renderLetterPreview() + renderConcernPreview() + renderLetterView() + renderDisplayPreviewModal() + renderSettleDetailModal();
 }
-function setATab(t) { state.aTab = t; render(); }
+function setATab(t) { state.aTab = t; render(); if (t === 'hallway') liveSync(); }
 const ADMIN_TABS = [['reports','reports','Reports'],['students','students','Student Database'],['staff','staff','Staff Database'],['settings','settings','Settings'],['hallway','trophy','Leaderboard']];
 /** The admin tab row, the same everywhere for an admin. In the Class Deck the Class Deck tab is yellow and the others take you back to that admin page. */
 function adminTabs(inDeck) {
@@ -5799,7 +5802,7 @@ function dispPreview() {
 const PRESENT_ICON = '<svg class="d-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M10 8.5v5l4.5-2.5z" fill="currentColor"/><path d="M8.5 21h7"/></svg>';
 const EYE_ICON = '<svg class="d-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 const PRINT_ICON = '<svg class="d-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8" rx="1.5"/><path d="M7 13.5h10v7H7z"/></svg>';
-async function dispPresent() { state.disp.present = true; await dispBroadcast(true); }
+async function dispPresent() { state.disp.present = true; liveSync(); await dispBroadcast(true); }
 async function dispBroadcast(fromPresent) {
   if (fromPresent !== true) state.disp.present = false;
   state.disp.mode = 'broadcast'; state.disp.slide = dispOn()[0]; state.disp.slideStartedAt = Date.now();
