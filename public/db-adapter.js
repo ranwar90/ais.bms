@@ -3,10 +3,10 @@
  * (window.claude.use('db' | 'downloads')). Staff sign in once with email + E-number (30 days per device).
  * Light on data: devices download only records that changed since their last copy; several saves made
  * at the same moment (e.g. a group deduction) travel as one request. Updates from other teachers arrive
- * every 60 s while visible (2 min on a hallway display) and straight away when the tab regains focus.
+ * every 60 s while visible (every 15 s while a leaderboard is open or on screen) and straight away when the tab regains focus.
  */
 (function () {
-  const API = '/api/db', LOGIN = '/api/login', POLL_MS = 60000, DISPLAY_POLL_MS = 120000, TOKEN_KEY = 'g8_token';
+  const API = '/api/db', LOGIN = '/api/login', POLL_MS = 60000, DISPLAY_POLL_MS = 15000, TOKEN_KEY = 'g8_token';
   const cols = {}, seqs = {}, etags = {}, listeners = [];
   let pollTimer = null, inFlight = null;
   try { localStorage.removeItem('g8_access_key'); } catch (e) {}
@@ -73,7 +73,7 @@
     }).finally(() => { inFlight = null; });
     return inFlight;
   }
-  function onDisplay() { try { return !!(window.state && state.disp && (state.disp.mode === 'broadcast' || state.disp.present)); } catch (e) { return false; } }
+  function onDisplay() { try { return !!(window.state && ((state.disp && (state.disp.mode || state.disp.present)) || state.tView === 'hallway' || (state.view === 'admin' && state.aTab === 'hallway'))); } catch (e) { return false; } }
   function schedule() {
     clearTimeout(pollTimer);
     pollTimer = setTimeout(() => { if (!document.hidden && token()) poll(); schedule(); }, onDisplay() ? DISPLAY_POLL_MS : POLL_MS);
@@ -120,6 +120,8 @@
 
   window.netlifyAuth = {
     hasToken: () => !!token(),
+    /** Fetch other teachers' latest logs now (opening the leaderboard), then keep the faster pace while it's open. */
+    sync() { if (token()) { poll(); schedule(); } },
     async login(email, pin) {
       const res = await fetch(LOGIN, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, pin }), cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
