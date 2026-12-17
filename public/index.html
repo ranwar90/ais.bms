@@ -2543,7 +2543,7 @@ function renderLogin(app) {
       '<h1>Sign in</h1>' +
       '<p class="sub">Sign in with your school email (…@ais.sch.sa). Your password is your E-number, e.g. 5673.</p>' +
       '<div class="field"><label>Email</label><input id="loginEmail" placeholder="you@ais.sch.sa" value="' + escapeHtml(state.loginEmailDraft || '') + '" oninput="state.loginEmailDraft=this.value"></div>' +
-      '<div class="field"><label>Password</label><input id="loginPin" type="password" inputmode="numeric" placeholder="E-number, e.g. 5673" onkeydown="if(event.key===\'Enter\')attemptLogin()"></div>' +
+      '<div class="field"><label>Password</label><input id="loginPin" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. 5673 or admin2627" onkeydown="if(event.key===\'Enter\')attemptLogin()"></div>' +
       '<button class="btn primary" onclick="attemptLogin()"' + (state.signingIn ? ' disabled' : '') + '>' + (state.signingIn ? 'Signing in…' : 'Sign in') + '</button>' +
       (state.loginError ? '<div class="error-text">' + escapeHtml(state.loginError) + '</div>' : '') +
       (!hasStaff
