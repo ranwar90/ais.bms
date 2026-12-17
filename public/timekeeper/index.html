@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Time Keeper</title>
+<style>
+  :root { --navy: #0b2a55; --green: #16a34a; --blue: #2563eb; --red: #dc2626; --bg: #f1f5f9; --text: #0f172a; --dim: #64748b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+  header { background: var(--navy); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  header .cls { background: #F5B800; color: var(--navy); font-weight: 900; border-radius: 999px; padding: 4px 12px; font-size: 16px; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 14px 40px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(15,23,42,.07); }
+  .outbox { border: 2px solid var(--blue); padding: 12px 14px; margin-bottom: 14px; }
+  .outbox h2 { margin: 0 0 6px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .outbox h2 span { margin-left: auto; font-size: 13px; background: #dbeafe; color: #1d4ed8; border-radius: 999px; padding: 2px 10px; }
+  .outbox h2 span.full { background: #fee2e2; color: #b91c1c; }
+  .orow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e2e8f0; }
+  .orow .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 17px; }
+  .bar { height: 7px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 6px 0 4px; } .bar i { display: block; height: 100%; background: var(--green); }
+  .t { color: #15803d; font-variant-numeric: tabular-nums; font-size: 15px; } .lost .t { color: var(--red); font-weight: 800; } .lost .bar i { background: var(--red); }
+  .empty { color: var(--dim); font-size: 14px; padding: 4px 0; }
+  .list .row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; min-height: 64px; }
+  .list .row:last-child { border-bottom: 0; }
+  .list .nm { flex: 1; font-weight: 700; font-size: 17px; }
+  .list .row.out { background: #eff6ff; } .list .row.abs .nm, .list .row.dim .nm { opacity: .4; }
+  .list .sub { font-size: 13px; color: #15803d; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; } .list .row.lost .sub { color: var(--red); }
+  .b { width: 56px; height: 48px; border-radius: 12px; border: 2.5px solid; background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .b.o { color: var(--green); border-color: var(--green); } .b.i { color: var(--blue); border-color: var(--blue); }
+  .b:disabled { opacity: .2; cursor: not-allowed; }
+  .b.i.wide { width: auto; padding: 0 14px; gap: 6px; font-weight: 800; font-size: 15px; }
+  .msg { text-align: center; padding: 48px 22px; }
+  .msg .big { font-size: 22px; font-weight: 800; margin: 12px 0 8px; } .msg p { color: var(--dim); margin: 0; }
+  .msg.taken .big { color: var(--red); }
+  .done { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 14px; }
+  .done div { display: flex; gap: 10px; padding: 2px 0; } .done div span:first-child { flex: 1; } .done b.neg { color: var(--red); } .done b.ok { color: var(--green); }
+  .cap { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h15M14.5 4l3.5 3.5-3.5 3.5" stroke="#4ade80"/><path d="M21 16.5H6M9.5 13l-3.5 3.5 3.5 3.5" stroke="#93c5fd"/></svg>
+  <h1>Time Keeper</h1><span class="cls" id="cls" hidden></span>
+</header>
+<main id="app"><div class="msg"><p>Connecting…</p></div></main>
+<div id="toast"></div>
+<script>
+(function () {
+  'use strict';
+  var API = '/api/tk';
+  var OUT = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M8 12h12M15.5 7.5 20 12l-4.5 4.5"/></svg>';
+  var IN = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M20 12H8M12.5 7.5 8 12l4.5 4.5"/></svg>';
+  function deviceId() {
+    var id = ''; try { id = localStorage.getItem('tk_device') || ''; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
+      var a = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(a);
+      id = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem('tk_device', id); } catch (e) {}
+    }
+    return id;
+  }
+  var DEV = deviceId(), data = null, offset = 0, busy = false, first = true;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ms(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+  function lost(sec, allow) { return sec > allow * 60 ? sec / 60 : 0; }
+  function liveText(sec, allow) { var l = lost(sec, allow); return l > 0 ? '−' + l.toFixed(2) + ' pts' : ms(allow * 60 - sec) + ' left'; }
+  function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.className = 'on'; clearTimeout(toast._t); toast._t = setTimeout(function () { el.className = ''; }, 2600); }
+  function now() { return Date.now() + offset; }
+
+  function render() {
+    var app = document.getElementById('app'), cls = document.getElementById('cls');
+    if (!data) return;
+    if (data.taken) { cls.hidden = true; app.innerHTML = '<div class="card msg taken"><div style="font-size:44px">🔒</div><div class="big">' + esc(data.message) + '</div><p>Ask your teacher to press Reset device under Classroom exit.</p></div>'; return; }
+    if (data.idle) { cls.hidden = true; app.innerHTML = '<div class="card msg"><div style="font-size:44px">⏳</div><div class="big">This device is the Time Keeper.</div><p>Waiting for your teacher to open Classroom exit…</p></div>'; return; }
+    cls.hidden = false; cls.textContent = data.className;
+    var outs = data.students.filter(function (s) { return s.out; }).sort(function (a, b) { return a.out - b.out; });
+    var full = outs.length >= data.maxOut, t = now();
+    var box = '<div class="card outbox"><h2>Out of class<span class="' + (full ? 'full' : '') + '">' + outs.length + '/' + data.maxOut + '</span></h2>' +
+      (outs.length ? outs.map(function (s) {
+        var sec = (t - s.out) / 1000, l = lost(sec, s.allow), pct = Math.min(100, sec / (s.allow * 60) * 100);
+        return '<div class="orow' + (l > 0 ? ' lost' : '') + '"><div class="nm">' + esc(s.name) + '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="t" data-out="' + s.out + '" data-allow="' + s.allow + '"><b>' + ms(sec) + '</b> · ' + liveText(sec, s.allow) + '</div></div>' +
+          '<button class="b i wide" data-act="back" data-k="' + s.k + '">' + IN + 'Back</button></div>';
+      }).join('') : '<div class="empty">Nobody is out. Tap the green arrow when a student leaves.</div>') +
+      (data.backs && data.backs.length ? '<div class="done"><div class="cap">Back today</div>' + data.backs.map(function (b) { return '<div><span>' + esc(b.name) + '</span><span>' + ms(b.seconds) + '</span><b class="' + (b.lost > 0 ? 'neg' : 'ok') + '">' + (b.lost > 0 ? '−' + b.lost : '✓') + '</b></div>'; }).join('') + '</div>' : '') +
+      '</div>';
+    var list = '<div class="card list">' + data.students.map(function (s) {
+      var sec = s.out ? (t - s.out) / 1000 : 0, l = s.out ? lost(sec, s.allow) : 0;
+      return '<div class="row' + (s.out ? ' out' : '') + (s.absent ? ' abs' : '') + (!s.out && full ? ' dim' : '') + (l > 0 ? ' lost' : '') + '"><div class="nm">' + esc(s.name) +
+        (s.absent ? '<div class="sub" style="color:#64748b">Absent today</div>' : s.out ? '<div class="sub" data-out="' + s.out + '" data-allow="' + s.allow + '" data-pre="Out "><b>Out ' + ms(sec) + '</b> · ' + liveText(sec, s.allow) + '</div>' : '') + '</div>' +
+        '<button class="b o" data-act="out" data-k="' + s.k + '"' + (s.out || s.absent || full ? ' disabled' : '') + ' aria-label="' + esc(s.name) + ' leaves">' + OUT + '</button>' +
+        '<button class="b i" data-act="back" data-k="' + s.k + '"' + (s.out ? '' : ' disabled') + ' aria-label="' + esc(s.name) + ' is back">' + IN + '</button></div>';
+    }).join('') + '</div>';
+    app.innerHTML = box + list;
+  }
+  function tick() {
+    var t = now();
+    document.querySelectorAll('[data-out]').forEach(function (el) {
+      var sec = (t - +el.dataset.out) / 1000, allow = +el.dataset.allow, l = lost(sec, allow);
+      el.innerHTML = '<b>' + (el.dataset.pre || '') + ms(sec) + '</b> · ' + liveText(sec, allow);
+      var row = el.closest('.orow, .row'); if (row) { row.classList.toggle('lost', l > 0); var bar = row.querySelector('.bar i'); if (bar) bar.style.width = Math.min(100, sec / (allow * 60) * 100) + '%'; }
+    });
+  }
+  function load() {
+    var pair = first ? '&pair=1' : ''; first = false;
+    return fetch(API + '?device=' + DEV + pair, { cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); }).then(function (x) {
+      if (x.s === 409) data = { taken: true, unpaired: x.j.error === 'unpaired', message: x.j.message };
+      else if (x.j.error) { data = { idle: true }; }
+      else { data = x.j; if (data.now) offset = data.now - Date.now(); }
+      if (!busy) render();
+    }).catch(function () {});
+  }
+  document.getElementById('app').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act]'); if (!b || b.disabled || busy) return;
+    busy = true; b.disabled = true;
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ device: DEV, action: b.dataset.act, k: b.dataset.k }), cache: 'no-store' })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (j.error) toast(j.message || j.error); else if (j.cancelled) toast('Cancelled — nothing recorded.');
+      }).catch(function () { toast('No connection. Try again.'); })
+      .then(function () { busy = false; return load(); });
+  });
+  load(); setInterval(load, 3000); setInterval(tick, 500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
