@@ -1146,7 +1146,7 @@
   .pull-tab:hover { background: #64748b; }
   [dir=rtl] .pull-tab { left: auto; right: 0; border-radius: 9px 0 0 9px; transform: scaleX(-1); }
   [dir=rtl] .studentrow.swiped .pull-tab { transform: translateX(-92px) scaleX(-1); }
-  @media (hover: hover) and (pointer: fine) { .pull-tab { display: flex; background: #cbd5e1; color: #475569; } .studentrow:hover .pull-tab, .studentrow.swiped .pull-tab { background: #94a3b8; color: #fff; } .studentrow { padding-left: 22px; } [dir=rtl] .studentrow { padding-left: 14px; padding-right: 22px; } }
+  @media (min-width: 821px), (any-pointer: fine) { .pull-tab { display: flex !important; width: 18px; background: #94a3b8; color: #fff; } .studentrow:hover .pull-tab, .studentrow.swiped .pull-tab { background: #64748b; color: #fff; } .studentrow { padding-left: 22px; } [dir=rtl] .studentrow { padding-left: 14px; padding-right: 22px; } }
   .tabs .tab-deck { background: #F5B800; color: #0b2a55; border-radius: 10px 10px 0 0; font-weight: 800; }
   .tabs .tab-deck svg { stroke: #0b2a55; }
   .btn.nav.admin-back { background: #2563eb; color: #fff; border-color: #2563eb; }
@@ -1401,7 +1401,7 @@
     body:not(:has(.studentlist.exit-mode)) .exit-pop:not(.full) .exp-done { display: none; }
     .exit-pop:not(.full) .exp-row { padding: 5px 0; } .tk-qr { width: 96px; height: 96px; }
   }
-  .wr-row.rk-exit { border-left: 5px solid #2563eb; }
+  .wr-row.rk-exit { border-left: 5px solid #2563eb; } .dl-row.bright.rk-exit { border-left-color: #2563eb; } .dl-row .pill-row .ex-edit { margin-left: 6px; }
   .tp-exit { display: inline-block; white-space: nowrap; background: #dbeafe; color: #1d4ed8; font-weight: 800; border-radius: 999px; padding: 6px 12px; font-size: 14px; } .tp-exit.late { background: #fee2e2; color: #b91c1c; }
   .ex-edit { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; flex-wrap: wrap; } .ex-edit input { width: 64px; padding: 5px 8px; border: 1px solid var(--border, #cbd5e1); border-radius: 8px; font: inherit; text-align: center; }
   .top3-sk { font-style: normal; font-weight: 800; font-size: 12px; color: #b45309; margin-left: 4px; }
@@ -1914,6 +1914,46 @@ function calWeekIdFor(dateObj) {
 const DEFAULT_RESET_CYCLES = [{ from: '2026-12-13', weeks: 2 }];
 function resetEras() { let c = null; try { c = state.config && state.config.resetCycles; } catch (e) {} // state may not exist yet at start-up
   return (Array.isArray(c) && c.length ? c : DEFAULT_RESET_CYCLES).slice().sort((a, b) => a.from.localeCompare(b.from)); }
+/* Points reset cycle safety net: a week bucket that is not the start of its period (e.g. "2026-12-20" written by a
+   device still running an older page) is folded into its period's bucket ("2026-12-13"), so nothing goes missing.
+   Entries already there are not doubled; each new flag takes its points off the period total. Same code on the server. */
+function cycleStartOf(k, eras) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return k;
+  let e = null; (eras || []).slice().sort((a, b) => String(a.from).localeCompare(String(b.from))).forEach(x => { if (x && x.from <= k) e = x; });
+  if (!e || !(e.weeks > 1)) return k;
+  const day = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  const n = Math.round((day(k) - day(e.from)) / 6048e5), t = new Date(day(e.from) + Math.floor(n / e.weeks) * e.weeks * 6048e5);
+  return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0');
+}
+function foldStrayWeeks(doc, eras) {
+  if (!doc || typeof doc !== 'object') return doc;
+  const key = e => (e && e.id) || [e.time, e.teacherId, e.category || e.label, e.subject].join('|');
+  const byTime = (a, b) => String(a.time || a.date || '').localeCompare(String(b.time || b.date || ''));
+  let out = doc;
+  const fold = (field, merge) => {
+    const src = doc[field]; if (!src || typeof src !== 'object') return;
+    let m = null;
+    Object.keys(src).sort().forEach(K => {
+      const T = cycleStartOf(K, eras); if (T === K || !src[K]) return;
+      m = m || Object.assign({}, src);
+      m[T] = m[T] ? merge(m[T], m[K]) : m[K]; delete m[K];
+    });
+    if (m) { out = out === doc ? Object.assign({}, doc) : out; out[field] = m; }
+  };
+  fold('weeks', (t, k) => {
+    const haveD = new Set((t.deductions || []).map(key)), haveR = new Set((t.recognitions || []).map(key));
+    const newD = (k.deductions || []).filter(e => !haveD.has(key(e))), newR = (k.recognitions || []).filter(e => !haveR.has(key(e)));
+    const drop = 5 * newD.filter(d => d.category !== 'Admin Adjustment' && !d.excused).length;
+    const r = Object.assign({}, t, { deductions: (t.deductions || []).concat(newD).sort(byTime) });
+    if (t.recognitions || newR.length) r.recognitions = (t.recognitions || []).concat(newR).sort(byTime);
+    if (t.exits || k.exits) r.exits = Object.assign({}, k.exits || {}, t.exits || {});
+    if (t.resetLog || k.resetLog) r.resetLog = (t.resetLog || []).concat(k.resetLog || []);
+    if (t.total != null && drop) r.total = Math.round((t.total - drop) * 100) / 100;
+    return r;
+  });
+  fold('settle', (t, k) => Object.assign({}, k, t));
+  return out;
+}
 function eraFor(calWeek) { let e = null; resetEras().forEach(x => { if (x.from <= calWeek) e = x; }); return e; }
 function weekIdFor(dateObj) {
   const w = calWeekIdFor(dateObj), e = eraFor(w);
@@ -2309,7 +2349,8 @@ function subscribeStaff() {
 function subscribePoints() {
   state.db.collection('points').onSnapshot(snap => {
     const next = {};
-    snap.docs.forEach(d => { next[d.id] = d.data(); });
+    const eras = resetEras();
+    snap.docs.forEach(d => { next[d.id] = foldStrayWeeks(d.data(), eras); });
     Object.keys(_pendingWrites).forEach(id => { if (_pendingWrites[id] > 0 && state.points[id]) next[id] = state.points[id]; }); // don't flash back while saving
     state.points = next;
     state.loaded.points = true;
@@ -2320,6 +2361,7 @@ function subscribeConfig() {
   state.db.doc('config/settings').onSnapshot(snap => {
     state.config = snap.exists ? snap.data() : null;
     state.loaded.config = true;
+    const eras = resetEras(); Object.keys(state.points || {}).forEach(id => { state.points[id] = foldStrayWeeks(state.points[id], eras); });
     render();
   }, err => { console.error('config sub error', err); state.loaded.config = true; });
 }
@@ -3268,12 +3310,23 @@ function renderMyDayLogModal() {
       '</div>' +
       (editable ? '<button class="dl-x" title="Remove this entry" aria-label="Remove" onclick="removeEntry(\'' + x.st.id + '\',\'' + wkId + '\',\'' + x.kind + '\',\'' + jsAttr(key) + '\')">✕</button>' : '') +
     '</div>';
-  }).join('') || '<div class="subtle" style="padding:14px 0;">You haven\'t logged anything today yet.</div>';
+  }).join('');
+  const exRows = myExitsToday().map(e => { const st = state.students.find(z => z.id === e.sid); if (!st) return '';
+    const lost = exitLost(e), ok = weekIsOpen(e.wk);
+    return '<div class="dl-row mine bright rk-exit">' +
+      '<div class="dl-main"><div class="dl-top"><span class="dl-who"><span class="cls-tag">' + st.className + '</span><button class="dl-student" onclick="closeMyDayLog();openDayLog(\'' + st.id + '\')">' + escapeHtml(st.name) + '</button></span>' +
+        '<span class="dl-meta">' + fmtTime(e.out) + '–' + fmtTime(e.back) + (e.subject ? ' · ' + escapeHtml(e.subject) : '') + '</span></div>' +
+        '<div class="pill-row"><span class="tp-exit' + (lost > 0 ? ' late' : '') + '">⇄ Out ' + fmtMS(e.seconds) + ' · ' + (lost > 0 ? '−' + fmtPct(lost) + ' pts' : 'on time') + '</span>' +
+        (ok ? '<label class="ex-edit">Time out <input value="' + fmtMS(e.seconds) + '" inputmode="numeric" onchange="exitEditTime(\'' + st.id + '\',\'' + e.wk + '\',\'' + e.id + '\',this.value)"> <span class="subtle">m:ss</span></label>' : '') + '</div>' +
+      '</div>' +
+      (ok ? '<button class="dl-x" title="Remove this exit time" aria-label="Remove" onclick="exitUndo(\'' + st.id + '\',\'' + e.wk + '\',\'' + e.id + '\')">✕</button>' : '') +
+    '</div>'; }).join('');
+  const allRows = (exRows + rows) || '<div class="subtle" style="padding:14px 0;">You haven\'t logged anything today yet.</div>';
   return '<div class="modal-overlay" onclick="if(event.target===this)closeMyDayLog()"><div class="modal daylog">' +
     '<button class="btn ghost small close" aria-label="Close" onclick="closeMyDayLog()">✕</button>' +
     '<h3>Today\'s Log</h3><div class="subtle">Everything you logged today, ' + fmtDay(todayISO()) + ', newest first. Tap a name for that student\'s full day.</div>' +
     '<div class="dl-counts"><span class="dl-count solid ' + (nF ? 'sc-ded' : 'sc-zero') + '"><b>' + nF + '</b>Flags</span><span class="dl-count solid ' + (nA ? 'sc-abs' : 'sc-zero') + '"><b>' + nA + '</b>Absences</span><span class="dl-count solid ' + (nS ? 'sc-skill' : 'sc-zero') + '"><b>' + nS + '</b>Skills</span></div>' +
-    '<div class="dl-list">' + rows + '</div></div></div>';
+    '<div class="dl-list">' + allRows + '</div></div></div>';
 }
 async function saveEntryNote(sNumber, weekId, kind, key, text) {
   const wd = getWeekData(sNumber, weekId), list = (kind === 'rec' ? wd.recognitions : wd.deductions) || [];
@@ -3784,6 +3837,18 @@ function tkPanel() {
     '<span class="tk-dev ' + (dev ? 'on' : '') + '">' + (tkLive() ? (dev ? '● Device connected' : '○ No device yet') : 'Live site only') + '</span>' +
     '<button class="btn small" onclick="tkReset()">Reset device</button></div></div>';
 }
+
+/* ---------- New version check (live site): a page left open from before an update reloads itself when idle, so nobody keeps saving with old code ---------- */
+const APP_BUILD = '2026-12-20b';
+setInterval(() => {
+  if (!window.netlifyAuth || document.hidden) return;
+  fetch('/?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
+    const m = t.match(/const APP_BUILD = '([^']+)'/); if (!m || m[1] === APP_BUILD) return;
+    const busy = state.exitMode || (state.settle && !state.settle.stoppedAt) || document.querySelector('.modal-overlay') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    if (!busy && !Object.values(_pendingWrites).some(n => n > 0)) location.reload();
+    else if (!document.getElementById('newVer')) { const d = document.createElement('div'); d.id = 'newVer'; d.className = 'toast'; d.style.cssText = 'cursor:pointer;z-index:9999;bottom:70px'; d.textContent = 'The BMS was updated — tap here to reload.'; d.onclick = () => location.reload(); document.body.appendChild(d); }
+  }).catch(() => {});
+}, 120000);
 
 /* ---------- Leaderboard peek (laptop): a tab on the right edge slides the live class ranking in beside the Class Deck ---------- */
 var _lbPrev = {}, _lbBump = {};
