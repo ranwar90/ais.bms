@@ -65,6 +65,7 @@
     return id;
   }
   var DEV = deviceId(), data = null, offset = 0, busy = false, first = true;
+  var CLS = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 3);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ms(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function lost(sec, allow) { return sec > allow * 60 ? sec / 60 : 0; }
@@ -75,8 +76,9 @@
   function render() {
     var app = document.getElementById('app'), cls = document.getElementById('cls');
     if (!data) return;
+    if (data.nocls) { cls.hidden = true; app.innerHTML = '<div class="card msg"><div style="font-size:44px">📷</div><div class="big">Scan your class\'s Time Keeper QR code.</div><p>Each class has its own code on the teacher\'s screen.</p></div>'; return; }
     if (data.taken) { cls.hidden = true; app.innerHTML = '<div class="card msg taken"><div style="font-size:44px">🔒</div><div class="big">' + esc(data.message) + '</div><p>Ask your teacher to press Reset device under Classroom exit.</p></div>'; return; }
-    if (data.idle) { cls.hidden = true; app.innerHTML = '<div class="card msg"><div style="font-size:44px">⏳</div><div class="big">This device is the Time Keeper.</div><p>Waiting for your teacher to open Classroom exit…</p></div>'; return; }
+    if (data.idle) { cls.hidden = true; app.innerHTML = '<div class="card msg"><div style="font-size:44px">⏳</div><div class="big">This device is the Time Keeper.</div><p>Waiting for your teacher to open Classroom exit for ' + esc(CLS) + '…</p></div>'; return; }
     cls.hidden = false; cls.textContent = data.className;
     var outs = data.students.filter(function (s) { return s.out; }).sort(function (a, b) { return a.out - b.out; });
     var full = outs.length >= data.maxOut, t = now();
@@ -107,7 +109,8 @@
   }
   function load() {
     var pair = first ? '&pair=1' : ''; first = false;
-    return fetch(API + '?device=' + DEV + pair, { cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); }).then(function (x) {
+    if (!CLS) { data = { nocls: true }; render(); return Promise.resolve(); }
+    return fetch(API + '?c=' + CLS + '&device=' + DEV + pair, { cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); }).then(function (x) {
       if (x.s === 409) data = { taken: true, unpaired: x.j.error === 'unpaired', message: x.j.message };
       else if (x.j.error) { data = { idle: true }; }
       else { data = x.j; if (data.now) offset = data.now - Date.now(); }
@@ -117,7 +120,7 @@
   document.getElementById('app').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-act]'); if (!b || b.disabled || busy) return;
     busy = true; b.disabled = true;
-    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ device: DEV, action: b.dataset.act, k: b.dataset.k }), cache: 'no-store' })
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ c: CLS, device: DEV, action: b.dataset.act, k: b.dataset.k }), cache: 'no-store' })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (j.error) toast(j.message || j.error); else if (j.cancelled) toast('Cancelled — nothing recorded.');
       }).catch(function () { toast('No connection. Try again.'); })
