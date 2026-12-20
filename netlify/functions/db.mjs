@@ -113,8 +113,55 @@ async function handleLogin(req, store, secret) {
   return json({ token: sign({ sid: found.id, role, exp: Date.now() + TOKEN_DAYS * 864e5 }, secret), sessionId: found.id, role });
 }
 
+/* Points reset cycle safety net: a week bucket that is not the start of its period (e.g. "2026-12-20" written by a
+   device still running an older page) is folded into its period's bucket ("2026-12-13"), so nothing goes missing.
+   Entries already there are not doubled; each new flag takes its points off the period total. Same code on the server. */
+function cycleStartOf(k, eras) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return k;
+  let e = null; (eras || []).slice().sort((a, b) => String(a.from).localeCompare(String(b.from))).forEach(x => { if (x && x.from <= k) e = x; });
+  if (!e || !(e.weeks > 1)) return k;
+  const day = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  const n = Math.round((day(k) - day(e.from)) / 6048e5), t = new Date(day(e.from) + Math.floor(n / e.weeks) * e.weeks * 6048e5);
+  return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0');
+}
+function foldStrayWeeks(doc, eras) {
+  if (!doc || typeof doc !== 'object') return doc;
+  const key = e => (e && e.id) || [e.time, e.teacherId, e.category || e.label, e.subject].join('|');
+  const byTime = (a, b) => String(a.time || a.date || '').localeCompare(String(b.time || b.date || ''));
+  let out = doc;
+  const fold = (field, merge) => {
+    const src = doc[field]; if (!src || typeof src !== 'object') return;
+    let m = null;
+    Object.keys(src).sort().forEach(K => {
+      const T = cycleStartOf(K, eras); if (T === K || !src[K]) return;
+      m = m || Object.assign({}, src);
+      m[T] = m[T] ? merge(m[T], m[K]) : m[K]; delete m[K];
+    });
+    if (m) { out = out === doc ? Object.assign({}, doc) : out; out[field] = m; }
+  };
+  fold('weeks', (t, k) => {
+    const haveD = new Set((t.deductions || []).map(key)), haveR = new Set((t.recognitions || []).map(key));
+    const newD = (k.deductions || []).filter(e => !haveD.has(key(e))), newR = (k.recognitions || []).filter(e => !haveR.has(key(e)));
+    const drop = 5 * newD.filter(d => d.category !== 'Admin Adjustment' && !d.excused).length;
+    const r = Object.assign({}, t, { deductions: (t.deductions || []).concat(newD).sort(byTime) });
+    if (t.recognitions || newR.length) r.recognitions = (t.recognitions || []).concat(newR).sort(byTime);
+    if (t.exits || k.exits) r.exits = Object.assign({}, k.exits || {}, t.exits || {});
+    if (t.resetLog || k.resetLog) r.resetLog = (t.resetLog || []).concat(k.resetLog || []);
+    if (t.total != null && drop) r.total = Math.round((t.total - drop) * 100) / 100;
+    return r;
+  });
+  fold('settle', (t, k) => Object.assign({}, k, t));
+  return out;
+}
+const DEFAULT_RESET_CYCLES = [{ from: "2026-12-13", weeks: 2 }];
+async function resetErasOf(store) {
+  try { const c = norm(await store.get("config", { type: "json" })).docs.settings; if (c && Array.isArray(c.resetCycles) && c.resetCycles.length) return c.resetCycles; } catch (e) {}
+  return DEFAULT_RESET_CYCLES;
+}
+
 /** Apply several writes to ONE collection atomically (compare-and-swap, retried). */
 async function applyWrites(store, coll, writes) {
+  const eras = coll === "points" ? await resetErasOf(store) : null; // points: keep every entry in its reset period's bucket
   for (let attempt = 0; attempt < 12; attempt++) {
     const cur = await store.getWithMetadata(coll, { type: "json" });
     const b = norm(cur && cur.data);
@@ -124,8 +171,8 @@ async function applyWrites(store, coll, writes) {
     for (const w of writes) {
       if (w.op === "update" && !(w.id in docs)) { results.push({ ok: false, error: "not_found", message: "Document does not exist" }); continue; }
       seq++;
-      if (w.op === "set") { docs[w.id] = w.data; rev[w.id] = seq; delete del[w.id]; }
-      else if (w.op === "update") { docs[w.id] = deepMerge(docs[w.id], w.data); rev[w.id] = seq; }
+      if (w.op === "set") { docs[w.id] = eras ? foldStrayWeeks(w.data, eras) : w.data; rev[w.id] = seq; delete del[w.id]; }
+      else if (w.op === "update") { docs[w.id] = eras ? foldStrayWeeks(deepMerge(foldStrayWeeks(docs[w.id], eras), w.data), eras) : deepMerge(docs[w.id], w.data); rev[w.id] = seq; }
       else { delete docs[w.id]; delete rev[w.id]; del[w.id] = seq; }
       results.push({ ok: true, id: w.id, op: w.op });
     }
