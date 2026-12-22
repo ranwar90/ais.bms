@@ -980,21 +980,26 @@
   html[dir="rtl"] .nf-opt { text-align: right; }
   /* today's log */
   .modal.daylog { max-width: 580px; width: 100%; }
-  .pb .pb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; } .pb .pb-chips span { background: #f1f5f9; border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .pb .pb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; } .pb .pb-chips span { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
   .pb .pb-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   .pb .pb-sec { margin-top: 14px; } .pb .pb-h { font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 6px; }
   .pb .pb-row { display: grid; grid-template-columns: minmax(110px, 1.1fr) 2fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border, #e2e8f0); border-radius: 10px; margin-bottom: 6px; }
+  .pb .ex-edit input { background: var(--surface); color: var(--text); border-color: var(--border); }
   .pb .pb-who { display: flex; flex-direction: column; font-size: 14px; } .pb .pb-who span { font-size: 12px; color: #64748b; }
   .pb .pb-what { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; }
-  .pb .pb-pts { font-weight: 900; color: #b91c1c; min-width: 34px; text-align: right; }
-  .pb .pb-sum { margin-top: 14px; padding: 10px 12px; background: #fef2f2; border-radius: 10px; font-size: 14px; }
+  .pb .pb-pts { font-weight: 900; color: #ef4444; min-width: 34px; text-align: right; }
+  .pb .pb-sum { margin-top: 14px; padding: 10px 12px; background: var(--red-bg); color: var(--text); border: 1px solid rgba(220,38,38,.35); border-radius: 10px; font-size: 14px; }
   .pts-cell { display: inline-flex; align-items: center; gap: 6px; }
-  .pts-open { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid #fecaca; background: #fff; color: #b91c1c; cursor: pointer; padding: 0; }
-  .pts-open:hover { background: #fef2f2; } .pts-open svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .pb .pb-item { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; }
-  .pb .pb-x { border: 0; background: #fee2e2; color: #b91c1c; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 11px; font-weight: 900; padding: 0; }
+  .pts-open { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(220,38,38,.45); background: var(--surface); color: #dc2626; cursor: pointer; padding: 0; }
+  .pts-open:hover { background: var(--red-bg); } .pts-open svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pb .pb-item { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; max-width: 100%; } .pb .pb-item .type-pill { white-space: nowrap; }
+  .pb .pb-item.ex { flex-wrap: wrap; row-gap: 6px; } .pb .pb-item .pb-warn { white-space: nowrap; }
+  .pb .pb-x { width: 26px !important; height: 26px !important; font-size: 12px !important; color: #f87171 !important; border-color: rgba(248,113,113,.7) !important; }
+  .pb h3 .pill.red, .pts-cell .pill.red { background: #dc2626; color: #fff; border-color: #dc2626; }
+  @media (max-width: 560px) { .pb .pb-row { grid-template-columns: 1fr auto; } .pb .pb-what { grid-column: 1 / -1; grid-row: 2; } .pb .pb-pts { grid-row: 1; grid-column: 2; } }
+  .pb .pb-x { border: 1px solid rgba(220,38,38,.5); background: var(--surface); color: #ef4444; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 11px; font-weight: 900; padding: 0; }
   .pb .pb-x:hover { background: #b91c1c; color: #fff; }
-  .pb .pb-warn { background: #fef3c7; color: #92400e; border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 800; }
+  .pb .pb-warn { background: var(--amber-bg); color: #d97706; border: 1px solid rgba(217,119,6,.5); border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 800; }
 
   .dl-counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
   .dl-count { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 12%, transparent); color: var(--tone); font-size: 12px; font-weight: 800; }
@@ -1534,7 +1539,7 @@
    years of use.
    ========================================================================= */
 
-const CLASSES = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J','7K','8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L','9F','9G','9H','9I','9J','9K'];
+const CLASSES = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J','7K','8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L','9E','9F','9G','9H','9I','9J','9K'];
 const WEEK_START_POINTS = 100;
 const DEDUCTION_AMOUNT = 5;
 const RECOGNITION_FLOOR = 75;
@@ -3148,6 +3153,8 @@ async function adminRemoveEntry(sid, wk, key) {
 }
 function openPtsBreakdown(sid, wk) { state.ptsFor = { sid, wk: wk || currentWeekId() }; render(); }
 function closePtsBreakdown() { state.ptsFor = null; render(); }
+/** Intervention wording: Disrespectful, Not Ready, Not Safe. */
+function negLabel(c) { return c === 'Respectful' ? 'Disrespectful' : 'Not ' + c; }
 function renderPtsBreakdown() {
   if (!state.ptsFor) return '';
   const { sid, wk } = state.ptsFor, st = state.students.find(s => s.id === sid); if (!st) return '';
@@ -3168,13 +3175,13 @@ function renderPtsBreakdown() {
   const catTot = {}; flags.forEach(d => { catTot[d.category] = (catTot[d.category] || 0) + 1; });
   const row = (who, what, pts) => '<div class="pb-row"><div class="pb-who">' + who + '</div><div class="pb-what">' + what + '</div><div class="pb-pts">' + (pts ? '−' + fmtPct(pts) : '0') + '</div></div>';
   const flagRows = gl.map(g => row('<b>' + escapeHtml(g.t) + '</b><span>' + escapeHtml(g.s) + '</span>',
-    adm ? g.list.map(d => '<span class="pb-item"><span class="type-pill tp-ded">' + escapeHtml(d.category) + ' · ' + fmtDay(d.date) + '</span>' + xb("adminRemoveEntry('" + sid + "','" + wk + "','" + encodeURIComponent(entryKey(d)).replace(/'/g, '%27') + "')", 'Remove this flag') + '</span>').join(' ')
-        : Object.entries(g.cats).map(([c, n]) => '<span class="type-pill tp-ded">' + escapeHtml(c) + (n > 1 ? ' ×' + n : '') + '</span>').join(' '), g.n * DEDUCTION_AMOUNT)).join('');
+    adm ? g.list.map(d => '<span class="pb-item"><span class="type-pill tp-ded">' + escapeHtml(negLabel(d.category)) + ' · ' + fmtDay(d.date) + '</span>' + xb("adminRemoveEntry('" + sid + "','" + wk + "','" + encodeURIComponent(entryKey(d)).replace(/'/g, '%27') + "')", 'Remove this flag') + '</span>').join(' ')
+        : Object.entries(g.cats).map(([c, n]) => '<span class="type-pill tp-ded">' + escapeHtml(negLabel(c)) + (n > 1 ? ' ×' + n : '') + '</span>').join(' '), g.n * DEDUCTION_AMOUNT)).join('');
   const absRows = abs.map(d => row('<b>' + escapeHtml(d.teacherName || '—') + '</b><span>' + escapeHtml(d.subject || '—') + '</span>', '<span class="pb-item"><span class="type-pill tp-abs">Absent · ' + fmtDay(d.date) + '</span>' + xb("adminRemoveEntry('" + sid + "','" + wk + "','" + encodeURIComponent(entryKey(d)).replace(/'/g, '%27') + "')", 'Remove this absence') + '</span>', DEDUCTION_AMOUNT)).join('') +
     excused.map(d => row('<b>' + escapeHtml(d.teacherName || '—') + '</b><span>' + escapeHtml(d.subject || '—') + '</span>', '<span class="type-pill tp-exc">Absent · excused · ' + fmtDay(d.date) + '</span>', 0)).join('');
   const exRows = exits.map(e => { const l = exitLost(e);
     return row('<b>' + escapeHtml(e.teacherName || (e.by === 'timekeeper' ? 'Time Keeper' : '—')) + '</b><span>' + escapeHtml(e.subject || '—') + '</span>',
-      '<span class="pb-item"><span class="tp-exit' + (l > 0 ? ' late' : '') + '">⇄ Out ' + fmtMS(e.seconds) + ' · ' + fmtDay(e.date) + (l > 0 ? '' : ' · on time') + '</span>' +
+      '<span class="pb-item ex"><span class="tp-exit' + (l > 0 ? ' late' : '') + '">⇄ Out ' + fmtMS(e.seconds) + ' · ' + fmtDay(e.date) + (l > 0 ? '' : ' · on time') + '</span>' +
       (e.seconds > 3600 ? '<span class="pb-warn" title="Over an hour — probably Back was not pressed">⚠ check</span>' : '') +
       (adm ? '<label class="ex-edit">Time <input value="' + fmtMS(e.seconds) + '" inputmode="numeric" onchange="exitEditTime(\'' + sid + '\',\'' + wk + '\',\'' + e.id + '\',this.value)"></label>' + xb("exitUndo('" + sid + "','" + wk + "','" + e.id + "')", 'Remove this exit time') : ' <span class="subtle">allowed ' + fmtPct(e.allowMin || DEFAULT_EXIT_MIN) + ' min</span>') + '</span>', l); }).join('');
   const sec = (title, body) => body ? '<div class="pb-sec"><div class="pb-h">' + title + '</div>' + body + '</div>' : '';
@@ -3187,7 +3194,7 @@ function renderPtsBreakdown() {
     '<div class="subtle">' + st.className + ' · ' + formatWeekLabel(wk) + '</div>' +
     '<div class="pb-chips"><span><b>' + flags.length + '</b> flags</span><span><b>' + teachers.size + '</b> teacher' + (teachers.size === 1 ? '' : 's') + '</span><span><b>' + subjects.size + '</b> subject' + (subjects.size === 1 ? '' : 's') + '</span>' +
       (abs.length ? '<span><b>' + abs.length + '</b> absent</span>' : '') + (exits.length ? '<span><b>' + exits.length + '</b> out of class</span>' : '') + '</div>' +
-    (Object.keys(catTot).length ? '<div class="pb-cats">' + Object.entries(catTot).sort((a, b) => b[1] - a[1]).map(([c, n]) => '<span class="type-pill tp-ded">' + escapeHtml(c) + ' ×' + n + '</span>').join(' ') + '</div>' : '') +
+    (Object.keys(catTot).length ? '<div class="pb-cats">' + Object.entries(catTot).sort((a, b) => b[1] - a[1]).map(([c, n]) => '<span class="type-pill tp-ded">' + escapeHtml(negLabel(c)) + ' ×' + n + '</span>').join(' ') + '</div>' : '') +
     sec('Flagged by', flagRows) + sec('Absences', absRows) + sec('Out of class', exRows) +
     (adj ? sec('Admin adjustment', row('<b>' + escapeHtml(adj.teacherName || 'Admin') + '</b><span>' + fmtDay(adj.date) + '</span>', 'Total set to ' + fmtPct(base) + (adj.note ? ' · ' + escapeHtml(adj.note) : ''), 0)) : '') +
     (!flagRows && !absRows && !exRows && !adj ? '<div class="subtle" style="padding:12px 0">Nothing recorded this week.</div>' : '') +
@@ -3921,7 +3928,7 @@ function tkPanel() {
 }
 
 /* ---------- New version check (live site): a page left open from before an update reloads itself when idle, so nobody keeps saving with old code ---------- */
-const APP_BUILD = '2026-12-22c';
+const APP_BUILD = '2026-12-22e';
 setInterval(() => {
   if (!window.netlifyAuth || document.hidden) return;
   fetch('/?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -7456,7 +7463,7 @@ Object.assign(AR, {
   'Flags Summary': 'ملخص الملاحظات', 'My weekly record': 'سجلي الأسبوعي', 'Add incident': 'إضافة حادثة', 'Week': 'الأسبوع', 'Class': 'الصف', 'Subject': 'المادة', 'Day': 'اليوم',
   'All my classes': 'جميع صفوفي', 'When': 'الوقت', 'Student': 'الطالب', 'Entry': 'الإدخال', 'Notes': 'الملاحظات', 'Other subjects': 'مواد أخرى', 'Also flagged in': 'سُجّل أيضًا في',
   'No other subjects': 'لا توجد مواد أخرى', 'Absence excused': 'غياب بعذر', 'Excuse Absence': 'قبول العذر', '✓ Excused': '✓ بعذر', 'View evidence': 'عرض الإثبات', 'Undo': 'تراجع', 'Absent today': 'غائب اليوم',
-  'Absent': 'غائب', 'Not Ready': 'غير مستعد', 'Not Respectful': 'غير محترم', 'Not Safe': 'غير آمن', 'Skills': 'المهارات', 'Yes': 'نعم', 'No': 'لا', 'Keep': 'إبقاء', 'Remove': 'إزالة',
+  'Absent': 'غائب', 'Not Ready': 'غير مستعد', 'Not Respectful': 'غير محترم', 'Disrespectful': 'غير محترم', 'Not Safe': 'غير آمن', 'Skills': 'المهارات', 'Yes': 'نعم', 'No': 'لا', 'Keep': 'إبقاء', 'Remove': 'إزالة',
   'Remove entry?': 'إزالة الإدخال؟', 'Log absence': 'تسجيل غياب', 'Remove absence?': 'إزالة الغياب؟', 'Yes, remove': 'نعم، أزل', 'Excuse absence': 'قبول العذر', 'Upload evidence (optional)': 'رفع إثبات (اختياري)',
   'A photo of the sick note or excuse letter. Photos are made smaller automatically.': 'صورة للتقرير الطبي أو خطاب العذر. يتم تصغير الصور تلقائيًا.',
   'Incident or skill': 'الحادثة أو المهارة', 'Students': 'الطلاب', 'Note': 'ملاحظة', '(optional)': '(اختياري)', 'Save': 'حفظ', 'Cancel': 'إلغاء', 'Copy message': 'نسخ الرسالة',
