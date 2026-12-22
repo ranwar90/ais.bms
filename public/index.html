@@ -980,6 +980,22 @@
   html[dir="rtl"] .nf-opt { text-align: right; }
   /* today's log */
   .modal.daylog { max-width: 580px; width: 100%; }
+  .pb .pb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; } .pb .pb-chips span { background: #f1f5f9; border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .pb .pb-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .pb .pb-sec { margin-top: 14px; } .pb .pb-h { font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 6px; }
+  .pb .pb-row { display: grid; grid-template-columns: minmax(110px, 1.1fr) 2fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border, #e2e8f0); border-radius: 10px; margin-bottom: 6px; }
+  .pb .pb-who { display: flex; flex-direction: column; font-size: 14px; } .pb .pb-who span { font-size: 12px; color: #64748b; }
+  .pb .pb-what { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; }
+  .pb .pb-pts { font-weight: 900; color: #b91c1c; min-width: 34px; text-align: right; }
+  .pb .pb-sum { margin-top: 14px; padding: 10px 12px; background: #fef2f2; border-radius: 10px; font-size: 14px; }
+  .pts-cell { display: inline-flex; align-items: center; gap: 6px; }
+  .pts-open { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid #fecaca; background: #fff; color: #b91c1c; cursor: pointer; padding: 0; }
+  .pts-open:hover { background: #fef2f2; } .pts-open svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pb .pb-item { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+  .pb .pb-x { border: 0; background: #fee2e2; color: #b91c1c; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 11px; font-weight: 900; padding: 0; }
+  .pb .pb-x:hover { background: #b91c1c; color: #fff; }
+  .pb .pb-warn { background: #fef3c7; color: #92400e; border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 800; }
+
   .dl-counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
   .dl-count { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 12%, transparent); color: var(--tone); font-size: 12px; font-weight: 800; }
   .dl-count b { font-size: 18px; }
@@ -1518,7 +1534,7 @@
    years of use.
    ========================================================================= */
 
-const CLASSES = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J','7K','8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L','9E','9F','9G','9H','9I','9J','9K'];
+const CLASSES = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J','7K','8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L','9F','9G','9H','9I','9J','9K'];
 const WEEK_START_POINTS = 100;
 const DEDUCTION_AMOUNT = 5;
 const RECOGNITION_FLOOR = 75;
@@ -2146,7 +2162,16 @@ function writeWeek(sNumber, weekId, wk) {
   const before = state.points[sNumber].weeks[weekId];
   state.points[sNumber].weeks[weekId] = Object.assign({}, before, wk);
   _pendingWrites[sNumber] = (_pendingWrites[sNumber] || 0) + 1;
-  const payload = { weeks: { [weekId]: wk } }, ref = state.db.doc('points/' + sNumber);
+  let payload = { weeks: { [weekId]: wk } };
+  // Entries still sitting in an old-style week bucket (shown merged into this period): write the whole period and empty those buckets, so a removal sticks.
+  const raw = state.rawPoints && state.rawPoints[sNumber], eras = resetEras(), strays = raw && raw.weeks ? Object.keys(raw.weeks).filter(K => K !== weekId && raw.weeks[K] && cycleStartOf(K, eras) === weekId && ((raw.weeks[K].deductions || []).length || (raw.weeks[K].recognitions || []).length || Object.values(raw.weeks[K].exits || {}).some(e => !e.removed))) : [];
+  if (strays.length) {
+    payload = { weeks: { [weekId]: JSON.parse(JSON.stringify(state.points[sNumber].weeks[weekId])) } };
+    strays.forEach(K => { const ex = {}; Object.keys(raw.weeks[K].exits || {}).forEach(id => { ex[id] = { removed: true, movedTo: weekId }; });
+      payload.weeks[K] = Object.assign({ movedTo: weekId, total: null, deductions: [], recognitions: [] }, Object.keys(ex).length ? { exits: ex } : {});
+      raw.weeks[K] = Object.assign({}, raw.weeks[K], payload.weeks[K], { exits: Object.assign({}, raw.weeks[K].exits || {}, ex) }); });
+  }
+  const ref = state.db.doc('points/' + sNumber);
   const run = async () => {
     try { await ref.update(payload); return true; }
     catch (e) { try { const snap = await ref.get(); if (snap.exists) { await ref.update(payload); return true; } await ref.set(payload); return true; } catch (e2) { console.error(e2); return false; } }
@@ -2350,7 +2375,7 @@ function subscribePoints() {
   state.db.collection('points').onSnapshot(snap => {
     const next = {};
     const eras = resetEras();
-    snap.docs.forEach(d => { next[d.id] = foldStrayWeeks(d.data(), eras); });
+    state.rawPoints = {}; snap.docs.forEach(d => { const raw = d.data(); state.rawPoints[d.id] = raw; next[d.id] = foldStrayWeeks(raw, eras); });
     Object.keys(_pendingWrites).forEach(id => { if (_pendingWrites[id] > 0 && state.points[id]) next[id] = state.points[id]; }); // don't flash back while saving
     state.points = next;
     state.loaded.points = true;
@@ -2733,7 +2758,7 @@ function renderTeacher(app) {
     (state.tPicked.length && !state.tGroupOpen
       ? '<div class="pick-bar"><span><b>' + state.tPicked.length + '</b> selected</span><button class="btn small" onclick="clearPicks()">Clear</button>' +
         '<button class="btn small primary" onclick="openGroup()">Log for group ' + ICONS.up + '</button></div>' : '') +
-    renderBreakdownModal() + renderRecogBreakdownModal() + renderDayLogModal() + renderMyDayLogModal() + renderExcuseModal() + renderEvidenceModal() + renderSettleTimer() + renderExitPop() + renderSettleDetailModal() + renderLbPeek();
+    renderBreakdownModal() + renderPtsBreakdown() + renderRecogBreakdownModal() + renderDayLogModal() + renderMyDayLogModal() + renderExcuseModal() + renderEvidenceModal() + renderSettleTimer() + renderExitPop() + renderSettleDetailModal() + renderLbPeek();
 }
 
 /** Shared top navigation bar for the teacher role. `active` highlights the current section. */
@@ -2993,7 +3018,7 @@ function renderHomePage(app) {
     '<div class="rankrow"><span class="rn">' + c.rank + '.</span><span>' + c.className + ' <span class="subtle">(' + c.count + ' students)</span>' + classStarChip(c) + '</span><b>' + c.average.toFixed(1) + '</b></div>'
   ).join('') || '<div class="subtle">No data yet.</div>';
   const bottomRows = summary.bottom.map(p =>
-    '<div class="rankrow"><span>' + escapeHtml(p.name) + ' <span class="subtle">(' + p.className + ')</span></span><b class="pill red">' + p.total + '</b></div>'
+    '<div class="rankrow"><span>' + escapeHtml(p.name) + ' <span class="subtle">(' + p.className + ')</span></span><span class="pts-cell"><b class="pill red">' + fmtPct(p.total) + '</b><button class="pts-open" title="See where the points went" aria-label="See where the points went" onclick="openPtsBreakdown(\'' + p.id + '\')">' + ICONS.notes + '</button></span></div>'
   ).join('') || '<div class="subtle">Nobody below ' + interventionBelow() + ' points this week — nice.</div>';
 
   const recogCards = recognitionTypes().map(r => {
@@ -3111,6 +3136,63 @@ async function saveNote() {
 }
 function dismissNote() { state.tPendingCategory = null; state.tNoteDraft = ''; render(); }
 
+/* ---------- Points breakdown: tap a student's red points (Needs Intervention) to see where every point went ---------- */
+function ptsIsAdmin() { return !!(state.user && state.user.role === 'admin'); }
+async function adminRemoveEntry(sid, wk, key) {
+  if (!ptsIsAdmin()) return;
+  key = decodeURIComponent(key); const wd = getWeekData(sid, wk), e = (wd.deductions || []).find(x => entryKey(x) === key); if (!e) return;
+  const st = state.students.find(z => z.id === sid);
+  if (!(await appDialog({ title: 'Remove this entry?', message: '"' + entryTypeLabel(e) + '" by ' + (e.teacherName || 'a teacher') + ' (' + (e.subject || '—') + ', ' + fmtDay(e.date) + ') for ' + (st ? st.name : sid) + '.' + (countsPoints(e) ? ' His ' + DEDUCTION_AMOUNT + ' points come back.' : ''), okLabel: 'Remove', cancelLabel: 'Keep' }))) return;
+  const ok = await editEntries(sid, wk, 'ded', [key], () => null);
+  toast(ok ? 'Removed.' : 'Could not remove — please retry.');
+}
+function openPtsBreakdown(sid, wk) { state.ptsFor = { sid, wk: wk || currentWeekId() }; render(); }
+function closePtsBreakdown() { state.ptsFor = null; render(); }
+function renderPtsBreakdown() {
+  if (!state.ptsFor) return '';
+  const { sid, wk } = state.ptsFor, st = state.students.find(s => s.id === sid); if (!st) return '';
+  const w = getWeekData(sid, wk), all = w.deductions || [];
+  let start = 0, base = WEEK_START_POINTS, adj = null;
+  for (let i = all.length - 1; i >= 0; i--) if (all[i].category === 'Admin Adjustment' && all[i].manualTotalOverride != null) { start = i + 1; base = +all[i].manualTotalOverride; adj = all[i]; break; }
+  const ded = all.slice(start).filter(d => d.category !== 'Admin Adjustment');
+  const flags = ded.filter(d => !d.absent), abs = ded.filter(d => d.absent && !d.excused), excused = ded.filter(d => d.absent && d.excused);
+  const raw = state.points[sid] && state.points[sid].weeks && state.points[sid].weeks[wk];
+  const exits = Object.values((raw && raw.exits) || {}).filter(e => !e.removed).sort((a, b) => String(a.out).localeCompare(String(b.out)));
+  const exitPts = exits.reduce((n, e) => n + exitLost(e), 0);
+  // one line per teacher + subject
+  const groups = {};
+  const adm = ptsIsAdmin(), xb = (fn, t) => adm ? '<button class="pb-x" title="' + t + '" aria-label="' + t + '" onclick="' + fn + '">✕</button>' : '';
+  flags.forEach(d => { const k = (d.teacherName || '—') + '|' + (d.subject || '—'); (groups[k] = groups[k] || { t: d.teacherName || '—', s: d.subject || '—', cats: {}, n: 0, last: '', list: [] }); groups[k].cats[d.category] = (groups[k].cats[d.category] || 0) + 1; groups[k].n++; groups[k].list.push(d); if ((d.date || '') > groups[k].last) groups[k].last = d.date || ''; });
+  const gl = Object.values(groups).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t));
+  const teachers = new Set(flags.map(d => d.teacherName || d.teacherId)), subjects = new Set(flags.map(d => d.subject));
+  const catTot = {}; flags.forEach(d => { catTot[d.category] = (catTot[d.category] || 0) + 1; });
+  const row = (who, what, pts) => '<div class="pb-row"><div class="pb-who">' + who + '</div><div class="pb-what">' + what + '</div><div class="pb-pts">' + (pts ? '−' + fmtPct(pts) : '0') + '</div></div>';
+  const flagRows = gl.map(g => row('<b>' + escapeHtml(g.t) + '</b><span>' + escapeHtml(g.s) + '</span>',
+    adm ? g.list.map(d => '<span class="pb-item"><span class="type-pill tp-ded">' + escapeHtml(d.category) + ' · ' + fmtDay(d.date) + '</span>' + xb("adminRemoveEntry('" + sid + "','" + wk + "','" + encodeURIComponent(entryKey(d)).replace(/'/g, '%27') + "')", 'Remove this flag') + '</span>').join(' ')
+        : Object.entries(g.cats).map(([c, n]) => '<span class="type-pill tp-ded">' + escapeHtml(c) + (n > 1 ? ' ×' + n : '') + '</span>').join(' '), g.n * DEDUCTION_AMOUNT)).join('');
+  const absRows = abs.map(d => row('<b>' + escapeHtml(d.teacherName || '—') + '</b><span>' + escapeHtml(d.subject || '—') + '</span>', '<span class="pb-item"><span class="type-pill tp-abs">Absent · ' + fmtDay(d.date) + '</span>' + xb("adminRemoveEntry('" + sid + "','" + wk + "','" + encodeURIComponent(entryKey(d)).replace(/'/g, '%27') + "')", 'Remove this absence') + '</span>', DEDUCTION_AMOUNT)).join('') +
+    excused.map(d => row('<b>' + escapeHtml(d.teacherName || '—') + '</b><span>' + escapeHtml(d.subject || '—') + '</span>', '<span class="type-pill tp-exc">Absent · excused · ' + fmtDay(d.date) + '</span>', 0)).join('');
+  const exRows = exits.map(e => { const l = exitLost(e);
+    return row('<b>' + escapeHtml(e.teacherName || (e.by === 'timekeeper' ? 'Time Keeper' : '—')) + '</b><span>' + escapeHtml(e.subject || '—') + '</span>',
+      '<span class="pb-item"><span class="tp-exit' + (l > 0 ? ' late' : '') + '">⇄ Out ' + fmtMS(e.seconds) + ' · ' + fmtDay(e.date) + (l > 0 ? '' : ' · on time') + '</span>' +
+      (e.seconds > 3600 ? '<span class="pb-warn" title="Over an hour — probably Back was not pressed">⚠ check</span>' : '') +
+      (adm ? '<label class="ex-edit">Time <input value="' + fmtMS(e.seconds) + '" inputmode="numeric" onchange="exitEditTime(\'' + sid + '\',\'' + wk + '\',\'' + e.id + '\',this.value)"></label>' + xb("exitUndo('" + sid + "','" + wk + "','" + e.id + "')", 'Remove this exit time') : ' <span class="subtle">allowed ' + fmtPct(e.allowMin || DEFAULT_EXIT_MIN) + ' min</span>') + '</span>', l); }).join('');
+  const sec = (title, body) => body ? '<div class="pb-sec"><div class="pb-h">' + title + '</div>' + body + '</div>' : '';
+  const sum = '100' + (adj ? ' → <b>' + fmtPct(base) + '</b> (admin set)' : '') +
+    (flags.length ? ' − ' + flags.length * DEDUCTION_AMOUNT + ' flags' : '') + (abs.length ? ' − ' + abs.length * DEDUCTION_AMOUNT + ' absences' : '') +
+    (exitPts ? ' − ' + fmtPct(exitPts) + ' out of class' : '') + ' = <b>' + fmtPct(w.total) + '</b>';
+  return '<div class="modal-overlay" onclick="if(event.target===this)closePtsBreakdown()"><div class="modal daylog pb">' +
+    '<button class="btn ghost small close" aria-label="Close" onclick="closePtsBreakdown()">✕</button>' +
+    '<h3>' + escapeHtml(st.name) + ' <span class="pill red">' + fmtPct(w.total) + '</span></h3>' +
+    '<div class="subtle">' + st.className + ' · ' + formatWeekLabel(wk) + '</div>' +
+    '<div class="pb-chips"><span><b>' + flags.length + '</b> flags</span><span><b>' + teachers.size + '</b> teacher' + (teachers.size === 1 ? '' : 's') + '</span><span><b>' + subjects.size + '</b> subject' + (subjects.size === 1 ? '' : 's') + '</span>' +
+      (abs.length ? '<span><b>' + abs.length + '</b> absent</span>' : '') + (exits.length ? '<span><b>' + exits.length + '</b> out of class</span>' : '') + '</div>' +
+    (Object.keys(catTot).length ? '<div class="pb-cats">' + Object.entries(catTot).sort((a, b) => b[1] - a[1]).map(([c, n]) => '<span class="type-pill tp-ded">' + escapeHtml(c) + ' ×' + n + '</span>').join(' ') + '</div>' : '') +
+    sec('Flagged by', flagRows) + sec('Absences', absRows) + sec('Out of class', exRows) +
+    (adj ? sec('Admin adjustment', row('<b>' + escapeHtml(adj.teacherName || 'Admin') + '</b><span>' + fmtDay(adj.date) + '</span>', 'Total set to ' + fmtPct(base) + (adj.note ? ' · ' + escapeHtml(adj.note) : ''), 0)) : '') +
+    (!flagRows && !absRows && !exRows && !adj ? '<div class="subtle" style="padding:12px 0">Nothing recorded this week.</div>' : '') +
+    '<div class="pb-sum">' + sum + '</div>' + (adm ? '<div class="subtle" style="margin-top:8px">Admin: ✕ removes an entry that looks wrong (the points come back). Exit times can be corrected as m:ss.</div>' : '') + '</div></div>';
+}
 function openBreakdown(sNumber, category) { state.breakdownFor = { sNumber, category }; render(); }
 function closeBreakdown() { state.breakdownFor = null; render(); }
 
@@ -3839,7 +3921,7 @@ function tkPanel() {
 }
 
 /* ---------- New version check (live site): a page left open from before an update reloads itself when idle, so nobody keeps saving with old code ---------- */
-const APP_BUILD = '2026-12-22a';
+const APP_BUILD = '2026-12-22c';
 setInterval(() => {
   if (!window.netlifyAuth || document.hidden) return;
   fetch('/?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4022,7 +4104,7 @@ function renderSummaryTab() {
   ).join('') || '<div class="subtle">No data.</div>';
 
   const bottomRows = bottom.map(p =>
-    '<div class="rankrow"><span>' + escapeHtml(p.name) + ' <span class="subtle">(' + p.className + ')</span></span><b class="pill red">' + p.total + '</b></div>'
+    '<div class="rankrow"><span>' + escapeHtml(p.name) + ' <span class="subtle">(' + p.className + ')</span></span><span class="pts-cell"><b class="pill red">' + fmtPct(p.total) + '</b><button class="pts-open" title="See where the points went" aria-label="See where the points went" onclick="openPtsBreakdown(\'' + p.id + '\',\'' + state.aWeek + '\')">' + ICONS.notes + '</button></span></div>'
   ).join('') || '<div class="subtle">Nobody below ' + interventionBelow() + ' points this week.</div>';
 
   const perClassBlocks = CLASSES.filter(c => inViewGrade(c) && summary.byClass[c] && summary.byClass[c].length > 0).map(c => {
@@ -4109,7 +4191,7 @@ function renderAdmin(app) {
       '<div class="tabs">' + tabsHtml + '</div>' +
       body +
     '</div>' +
-    renderEditStudentModal() + renderEditStaffModal() + renderReportBreakdownModal() + renderStuLogModal() + renderLetterPreview() + renderConcernPreview() + renderLetterView() + renderDisplayPreviewModal() + renderSettleDetailModal();
+    renderEditStudentModal() + renderEditStaffModal() + renderReportBreakdownModal() + renderPtsBreakdown() + renderStuLogModal() + renderLetterPreview() + renderConcernPreview() + renderLetterView() + renderDisplayPreviewModal() + renderSettleDetailModal();
 }
 function setATab(t) { state.aTab = t; render(); if (t === 'hallway') liveSync(); }
 const ADMIN_TABS = [['reports','reports','Reports'],['students','students','Student Database'],['staff','staff','Staff Database'],['settings','settings','Settings'],['hallway','trophy','Leaderboard']];
@@ -4531,7 +4613,7 @@ function renderReportsPage(app, role) {
   app.innerHTML = renderTopbar('reports') + '<div class="container">' +
     '<h2 style="margin:4px 4px 14px;">Reports (all-time, cumulative)</h2>' +
     renderReportsBody(role) +
-  '</div>' + renderReportBreakdownModal() + renderSettleDetailModal();
+  '</div>' + renderReportBreakdownModal() + renderPtsBreakdown() + renderSettleDetailModal();
 }
 
 /* ============================= ADMIN MyAIS REPORTS =============================
@@ -4663,7 +4745,7 @@ function renderTeacherReports(app) {
   const seg = reportsSubnav(tabs.filter(Boolean), tab, 'setTRepTab', true);
   const body = tab === 'dept' && isHod() ? renderDeptTab() : tab === 'rankings' ? renderWeeklyRankings() : tab === 'myais' ? renderMyAis() : tab === 'summary' ? renderReportsBody('teacher') : tab === 'students' ? renderReportsBody('teacher', true) : renderWeeklyRecord();
   app.innerHTML = renderTopbar('reports') + '<div class="container">' + seg + body + '</div>' +
-    renderReportBreakdownModal() + renderAddIncidentModal() + renderExcuseModal() + renderEvidenceModal() + renderSettleDetailModal();
+    renderReportBreakdownModal() + renderPtsBreakdown() + renderAddIncidentModal() + renderExcuseModal() + renderEvidenceModal() + renderSettleDetailModal();
 }
 function myClasses() { return state.user.classes.includes('ALL') ? CLASSES : CLASSES.filter(c => state.user.classes.includes(c)); }
 function weekOptionsHtml(sel, n) {
@@ -5018,7 +5100,7 @@ function renderWeeklyRankings() {
       ' <span class="subtle">(' + c.count + ')</span>' + classStarChip(c) + '</span><b>' + c.average.toFixed(1) + '</b></div>').join('') || '<div class="subtle">No classes.</div>';
     return '<div class="card"><h2>🏆 Grade ' + g + ' class rankings</h2>' + rows + '</div>';
   };
-  const bottomRows = summary.bottom.map(p => '<div class="rankrow"><span>' + escapeHtml(p.name) + ' <span class="subtle">(' + p.className + ')</span></span><b class="pill red">' + p.total + '</b></div>').join('')
+  const bottomRows = summary.bottom.map(p => '<div class="rankrow"><span>' + escapeHtml(p.name) + ' <span class="subtle">(' + p.className + ')</span></span><span class="pts-cell"><b class="pill red">' + fmtPct(p.total) + '</b><button class="pts-open" title="See where the points went" aria-label="See where the points went" onclick="openPtsBreakdown(\'' + p.id + '\',\'' + wk + '\')">' + ICONS.notes + '</button></span></div>').join('')
     || '<div class="subtle">Nobody below ' + interventionBelow() + ' points this week — nice.</div>';
   const skillCards = recognitionTypes().map(r => {
     const rows = skillTop10(wk, r.label).map(x => '<div class="rankrow"><span class="rn">' + x.rank + '.</span><span>' + escapeHtml(x.st.name) + ' <span class="subtle">(' + x.st.className + ')</span></span><span>' + r.emoji + ' ×' + x.n + '</span></div>').join('')
@@ -7248,6 +7330,7 @@ function letterBtn(sNumber) {
    costs about a millisecond per screen update. Student names are never translated (until an Arabic
    name column exists); the hallway slides stay in English. Notes can be typed in Arabic anywhere. */
 const AR = {
+  'Flagged by': 'سُجّلت الملاحظة من', 'Out of class': 'خارج الصف', 'Admin adjustment': 'تعديل الإدارة', 'teachers': 'معلمين', 'subjects': 'مواد', 'subject': 'مادة', 'absent': 'غائب', 'out of class': 'خارج الصف', 'Nothing recorded this week.': 'لا يوجد شيء مسجّل هذا الأسبوع.', 'See where the points went': 'اعرض أين ذهبت النقاط', 'admin set': 'حددتها الإدارة', 'on time': 'في الوقت',
   'AIS Middle Grades - Boys': 'مدارس الرواد العالمية - المرحلة المتوسطة (بنين)', 'Behaviour Management System': 'نظام إدارة السلوك',
   'Class Deck': 'لوحة الصف', 'Home': 'الرئيسية', 'Reports': 'التقارير', 'Hallway': 'شاشة الممر', 'Sign out': 'تسجيل الخروج', 'Sign in': 'تسجيل الدخول',
   'Sign in with your school email and password.': 'سجّل الدخول ببريدك المدرسي وكلمة المرور.', 'Sign in with your school email (…@ais.sch.sa). Your password is your E-number, e.g. 5673.': 'سجّل الدخول ببريدك المدرسي (…@ais.sch.sa). كلمة المرور هي رقمك الوظيفي (E)، مثل 5673.', 'E-number, e.g. 5673': 'الرقم الوظيفي، مثل 5673', 'Incorrect password — use your E-number, e.g. 5673.': 'كلمة المرور غير صحيحة — استخدم رقمك الوظيفي، مثل 5673.', 'Grade 9 Leaderboard': 'ترتيب الصف 9', 'Grade 9 Top 5': 'أفضل 5 في الصف 9', 'Email': 'البريد الإلكتروني', 'Password': 'كلمة المرور',
