@@ -790,7 +790,7 @@
   .lb-r1 .lb-base { background: linear-gradient(180deg, #fde68a, #f59e0b); box-shadow: 0 0 4cqmin rgba(245,158,11,.45); }
   .lb-r2 .lb-base { background: linear-gradient(180deg, #f1f5f9, #94a3b8); }
   .lb-r3 .lb-base { background: linear-gradient(180deg, #fdba74, #c2410c); }
-  .lb-list { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: 1.2cqmin; align-content: stretch; }
+  .lb-list { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--n), calc((100% - 7.2cqmin) / 7)); gap: 1.2cqmin; align-content: center; } /* rows keep the same size however many classes a grade has */
   .lb-row { display: flex; align-items: center; gap: 1.6cqmin; padding: 0 2cqmin; min-height: 0; color: var(--tx);
     background: var(--pn); border: .2cqmin solid var(--pb); border-radius: var(--pr); }
   .lb-rk { flex: none; width: 4.6cqmin; height: 4.6cqmin; border-radius: 50%; display: grid; place-items: center; font-size: 2.4cqmin; font-weight: 900;
@@ -1518,7 +1518,7 @@
    years of use.
    ========================================================================= */
 
-const CLASSES = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J','7K','8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L','9A','9B','9C','9D','9E','9F','9G','9H','9I','9J','9K'];
+const CLASSES = ['7A','7B','7C','7D','7E','7F','7G','7H','7I','7J','7K','8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L','9E','9F','9G','9H','9I','9J','9K'];
 const WEEK_START_POINTS = 100;
 const DEDUCTION_AMOUNT = 5;
 const RECOGNITION_FLOOR = 75;
@@ -2320,7 +2320,7 @@ async function initCapabilities() {
 
 function subscribeStudents() {
   state.db.collection('students').onSnapshot(snap => {
-    state.students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.students = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => !s.className || CLASSES.includes(s.className)); // e.g. no 9A–9D in middle grades
     state.loaded.students = true;
     maybeRestoreSession();
     render();
@@ -3839,7 +3839,7 @@ function tkPanel() {
 }
 
 /* ---------- New version check (live site): a page left open from before an update reloads itself when idle, so nobody keeps saving with old code ---------- */
-const APP_BUILD = '2026-12-20b';
+const APP_BUILD = '2026-12-22a';
 setInterval(() => {
   if (!window.netlifyAuth || document.hidden) return;
   fetch('/?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -6423,6 +6423,18 @@ function dispPrint() {
   try { window.print(); } catch (e) { toast('Press Ctrl+P (Cmd+P on Mac) to print.'); }
 }
 window.addEventListener('resize', () => { if (state.disp.mode) render(); });
+/* Phone: swipe left / right on the broadcast (or preview) to change slide. */
+let _dSw = null;
+document.addEventListener('touchstart', e => {
+  if (!state.disp || !state.disp.mode || e.touches.length !== 1 || !e.target.closest('.d-broadcast, .disp-stage')) { _dSw = null; return; }
+  _dSw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!_dSw || !state.disp || !state.disp.mode) return;
+  const t = e.changedTouches[0]; let dx = t.clientX - _dSw.x, dy = t.clientY - _dSw.y; _dSw = null;
+  if (state.disp.mode === 'broadcast' && (window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait') !== state.disp.orientation) { const r = dx; dx = dy; dy = -r; } // slide is turned 90°
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) dispNav(dx < 0 ? 1 : -1);
+}, { passive: true });
 document.addEventListener('keydown', e => {
   if (!state.disp.mode) return;
   if (e.key === 'Escape') dispExit();
