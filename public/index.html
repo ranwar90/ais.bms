@@ -915,6 +915,18 @@
   .col-eye-help { margin-bottom: 10px; }
   .report-table th.t-hidden { opacity: .45; }
   .pick-bar { display: none; }
+  .abs-btn { width: 40px; height: 40px; min-width: 40px; border-radius: 50%; border: 2px solid #6b7280; background: #9ca3af; color: #fff; font-weight: 900; font-size: 18px; display: inline-grid; place-items: center; padding: 0; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .abs-btn:hover { background: #6b7280; } .abs-btn:active { transform: scale(.94); }
+  .pick-acts { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .pick-acts .btn { margin-left: auto; }
+  .abs-undo { position: fixed; top: calc(96px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 10px;
+    background: #374151; color: #fff; border-radius: 999px; padding: 6px 8px 6px 6px; box-shadow: 0 10px 28px rgba(0,0,0,.35); max-width: calc(100vw - 24px); font-size: 14px; animation: absIn .2s ease-out; }
+  @media (max-width: 760px) { .abs-undo { top: calc(10px + env(safe-area-inset-top, 0px)); } }
+  @keyframes absIn { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .abs-undo .abs-a { width: 30px; height: 30px; border-radius: 50%; background: #9ca3af; display: grid; place-items: center; font-weight: 900; }
+  .abs-undo .abs-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .abs-undo .btn { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #111827; border: 0; font-weight: 800; border-radius: 999px; }
+  .abs-undo .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .abs-undo .abs-close { background: transparent; border: 0; color: #d1d5db; font-size: 14px; padding: 4px 8px; }
   @media (max-width: 760px) {
     .pick-bar { display: flex; align-items: center; gap: 10px; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 40;
       padding: 10px 12px; border-radius: 14px; background: var(--dark); color: #fff; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
@@ -2761,9 +2773,9 @@ function renderTeacher(app) {
       '</div>' +
     '</div>' +
     (state.tPicked.length && !state.tGroupOpen
-      ? '<div class="pick-bar"><span><b>' + state.tPicked.length + '</b> selected</span><button class="btn small" onclick="clearPicks()">Clear</button>' +
+      ? '<div class="pick-bar"><span><b>' + state.tPicked.length + '</b> selected</span><button class="abs-btn" title="Mark all selected absent" aria-label="Mark all selected absent" onclick="markAbsentMany(state.tPicked.slice())">A</button><button class="btn small" onclick="clearPicks()">Clear</button>' +
         '<button class="btn small primary" onclick="openGroup()">Log for group ' + ICONS.up + '</button></div>' : '') +
-    renderBreakdownModal() + renderPtsBreakdown() + renderRecogBreakdownModal() + renderDayLogModal() + renderMyDayLogModal() + renderExcuseModal() + renderEvidenceModal() + renderSettleTimer() + renderExitPop() + renderSettleDetailModal() + renderLbPeek();
+    renderAbsUndo() + renderBreakdownModal() + renderPtsBreakdown() + renderRecogBreakdownModal() + renderDayLogModal() + renderMyDayLogModal() + renderExcuseModal() + renderEvidenceModal() + renderSettleTimer() + renderExitPop() + renderSettleDetailModal() + renderLbPeek();
 }
 
 /** Shared top navigation bar for the teacher role. `active` highlights the current section. */
@@ -2842,7 +2854,8 @@ function renderSidePanel() {
     ? '<div class="card"><div class="sname">' + targets.length + ' student' + (targets.length === 1 ? '' : 's') + (done ? ' · logged' : ' selected') + '</div>' +
         (done ? '<div class="subtle" style="margin:-2px 0 6px;">Ticks cleared. Add a note, tap the same button again to undo, or tick new students.</div>' : '') +
         '<div class="pick-names">' + targets.map(id => { const s = state.students.find(x => x.id === id); return '<span>' + escapeHtml(s ? s.name : id) + '</span>'; }).join('') + '</div>' +
-        '<button class="btn small" onclick="clearPicks()">' + (done ? 'Done' : 'Clear selection') + '</button></div>'
+        '<div class="pick-acts">' + (done ? '' : '<button class="abs-btn" title="Mark all selected absent" aria-label="Mark all selected absent" onclick="markAbsentMany(state.tPicked.slice())">A</button><span class="subtle">Absent</span>') +
+        '<button class="btn small" onclick="clearPicks()">' + (done ? 'Done' : 'Clear selection') + '</button></div></div>'
     : '<div class="card head-card"><div class="sname">' + escapeHtml(st.name) + '</div><div class="stotal">' + total + ' / 100 pts this week' + (state.tSubject ? ' · ' + escapeHtml(state.tSubject) : '') + '</div>' +
         '<button class="btn small daylog-btn" onclick="openDayLog(\'' + st.id + '\')">' + ICONS.list + '<span>Today\'s log</span></button></div>';
   if (!state.tSubject) {
@@ -3109,15 +3122,41 @@ async function pickCycle(sNumber) {
   if (!state.tPicked.includes(sNumber)) { togglePick(sNumber, true); return; }
   await logAbsence(sNumber, true);
 }
-/** Ask, then record the student as absent today in the chosen subject. */
+/** Record the student as absent today (no question — the Undo button on top takes it back). */
 async function logAbsence(sNumber, wasPicked) {
-  const st = state.students.find(s => s.id === sNumber), first = st ? properName(st.name).split(' ')[0] : sNumber;
+  if (wasPicked) state.tPicked = state.tPicked.filter(x => x !== sNumber);
+  await markAbsentMany([sNumber]);
+}
+/** Grey A button: mark every ticked student absent at once. One Undo takes back the whole batch. */
+async function markAbsentMany(ids) {
   if (!state.tSubject) { toast('Choose a subject first to log an absence.'); return; }
-  if (!(await appDialog({ title: 'Log absence', message: 'Are you sure you want to log ' + first + ' as being absent today?', okLabel: 'Yes', cancelLabel: 'No' }))) { if (wasPicked) togglePick(sNumber, false); return; }
-  if (wasPicked) await togglePick(sNumber, false);
-  if (state.tSelectedStudent === sNumber) state.tSelectedStudent = null;
-  await applyDeductionMany([sNumber], ABSENT, state.tSubject, state.user, '', { absent: true });
-  toast(first + ' marked absent (−' + DEDUCTION_AMOUNT + ').');
+  await commitPendingNotes();
+  ids = (ids || []).filter((id, k, a) => a.indexOf(id) === k && !myAbsenceToday(id, state.tSubject));
+  if (!ids.length) { toast('Already marked absent.'); return; }
+  state.tPicked = state.tPicked.filter(id => !ids.includes(id));
+  if (!state.tPicked.length) state.tGroupOpen = false;
+  if (ids.includes(state.tSelectedStudent)) state.tSelectedStudent = null;
+  state.tGroupDone = null; state.tPendingCategory = null; state.tPendingTargets = null; state.tSwiped = null;
+  const ok = await applyDeductionMany(ids, ABSENT, state.tSubject, state.user, '', { absent: true });
+  const wk = currentWeekId(), items = ok.map(id => { const a = myAbsenceToday(id, state.tSubject); return a ? { sid: id, wk, key: entryKey(a) } : null; }).filter(Boolean);
+  if (items.length) {
+    state.absUndo = { items, cls: state.tClass, at: Date.now() };
+    clearTimeout(window._absUndoT); window._absUndoT = setTimeout(() => { if (state.absUndo && Date.now() - state.absUndo.at >= 59000) { state.absUndo = null; render(); } }, 60000);
+  }
+  render();
+}
+async function undoAbsent() {
+  const u = state.absUndo; if (!u) return; state.absUndo = null; render();
+  const r = await Promise.all(u.items.map(x => editEntries(x.sid, x.wk, 'ded', [x.key], () => null)));
+  const n = r.filter(Boolean).length;
+  toast(n === u.items.length ? 'Undone — ' + n + ' absence' + (n === 1 ? '' : 's') + ' removed.' : 'Could not undo ' + (u.items.length - n) + ' — remove them in Today\'s log.');
+}
+function renderAbsUndo() {
+  const u = state.absUndo; if (!u || u.cls !== state.tClass) return '';
+  const names = u.items.map(x => { const s = state.students.find(z => z.id === x.sid); return s ? properName(s.name).split(' ')[0] : x.sid; });
+  return '<div class="abs-undo" role="status"><span class="abs-a">A</span><span class="abs-txt"><b>' + u.items.length + '</b> marked absent' + (u.items.length <= 3 ? ' · ' + escapeHtml(names.join(', ')) : '') + '</span>' +
+    '<button class="btn small" onclick="undoAbsent()">' + ICONS.undo + '<span>Undo</span></button>' +
+    '<button class="abs-close" aria-label="Close" onclick="state.absUndo=null;render()">✕</button></div>';
 }
 async function saveNote() {
   if (!state.tPendingCategory) return;
@@ -3928,7 +3967,7 @@ function tkPanel() {
 }
 
 /* ---------- New version check (live site): a page left open from before an update reloads itself when idle, so nobody keeps saving with old code ---------- */
-const APP_BUILD = '2026-12-22e';
+const APP_BUILD = '2026-12-23a';
 setInterval(() => {
   if (!window.netlifyAuth || document.hidden) return;
   fetch('/?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
