@@ -979,7 +979,9 @@
   .daylog-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
   .daylog-btn svg, .add-inc-btn svg, .master-reset-btn svg, .undo-reset-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .valbtn.blocked { opacity: .55; }
-  .skillbtn.on { box-shadow: 0 0 0 2px #f7b500 inset; background: rgba(247,181,0,.12); }
+  .skillbtn.on { box-shadow: 0 0 0 2px #f7b500 inset; background: rgba(247,181,0,.12); color: var(--text); } /* text follows light / dark mode */
+  :root[data-theme="dark"] .skill-undo { color: #fbbf24; } :root[data-theme="dark"] .skill-noteflag { color: #fdba74; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skill-undo { color: #fbbf24; } :root:not([data-theme="light"]) .skill-noteflag { color: #fdba74; } }
   .skill-undo { display: block; font-size: 11px; font-weight: 700; color: #b45309; margin-top: 2px; }
   /* notes box + quick-notes menu */
   .nf { position: relative; }
@@ -2732,7 +2734,7 @@ function renderTeacher(app) {
           '<button class="swipe-abs' + (absent ? ' undo' : '') + '" onclick="event.stopPropagation();swipeAbsent(\'' + st.id + '\')" tabindex="-1">' + (absent ? 'Remove<br>absent' : 'Absent') + '</button>' +
           '<button class="pull-tab" onclick="event.stopPropagation();pullTab(\'' + st.id + '\')" title="' + (state.tSwiped === st.id ? 'Close' : 'Pull to show the Absent button') + '" aria-label="' + (state.tSwiped === st.id ? 'Close' : 'Show the Absent button') + '">' + (state.tSwiped === st.id ? '‹' : '›') + '</button>' +
           '<button class="pick' + (picked ? ' on' : '') + (absent ? ' abs' : '') + '" onclick="event.stopPropagation();pickCycle(\'' + st.id + '\')" ' +
-            'title="' + (absent ? 'Absent today. Tap to remove the absence' : picked ? 'Selected. Tap again to mark absent' : 'Tap to select · tap twice to mark absent') + '" aria-label="Select or mark absent">' +
+            'title="' + (absent ? 'Absent today. Tap to remove the absence' : picked ? 'Selected. Tap again to untick' : 'Tap to select') + '" aria-label="Select">' +
             (absent ? 'A' : picked ? '✓' : '') + '</button>' +
           '<div class="row-main"><span class="name-line"><span class="name">' + escapeHtml(st.name) + '</span>' +
             '<button class="rec-icon" onclick="event.stopPropagation();openDayLog(\'' + st.id + '\')" title="Student record" aria-label="Open ' + escapeHtml(st.name) + '\'s record">' + ICONS.notes + '</button></span>' +
@@ -2762,7 +2764,7 @@ function renderTeacher(app) {
           (state.tClass ? '<button class="exit-btn' + (state.exitMode ? ' on' : '') + '" onclick="toggleExitMode()" title="Classroom exit: tap the green arrow when a student leaves (bathroom, canteen) and the blue arrow when he comes back." aria-label="Classroom exit" aria-pressed="' + !!state.exitMode + '">' + EXIT_ICON + '<span>Classroom exit</span></button>' : '') +
           (state.tClass ? '<button class="settle-btn" onclick="settleStart()" title="Settle-down timer: time how long the class takes to settle. After the grace time, each minute takes 1 point off the class score." aria-label="Settle-down timer">' + SETTLE_ICON + '<span>Settle-down timer</span></button>' : '') +
           classAvgBadge(state.tClass) + '</div>' +
-        (state.tickHelp ? '<div class="tick-help"><b>Tick once</b> to select several students, then press a deduction or skill button for all of them (the ticks clear afterwards). <b>Tick twice</b> to record a student as absent (on a phone you can also swipe the name to the right). Tap a name to log behaviour; the small page icon opens his record.<button aria-label="Close" onclick="state.tickHelp=false;render()">✕</button></div>' : '') +
+        (state.tickHelp ? '<div class="tick-help"><b>Tick once</b> to select several students, then press a deduction or skill button for all of them (the ticks clear afterwards). <b>Absent:</b> tick the students and press the grey <b>A</b> button (on a phone you can also swipe the name to the right; on a laptop use the <b>&gt;</b> tab). Tap a name to log behaviour; the small page icon opens his record.<button aria-label="Close" onclick="state.tickHelp=false;render()">✕</button></div>' : '') +
         '<div class="studentlist' + (state.exitMode ? ' exit-mode' : '') + '">' + studentListHtml +
           (state.exitMode && isCCP() ? '<div class="tk-reset-row"><span>' + state.tClass + ' Time Keeper device: ' + (tkLive() ? (tkHere() && tkHere().device ? 'connected' : 'none yet') : 'live site only') + '</span><button class="btn small" onclick="tkReset()">Reset device</button></div>' : '') + '</div></div>' +
         (sheetShown() ? '<div class="sheet-backdrop" onclick="closeSidePanel()"></div>' : '') +
@@ -3119,8 +3121,7 @@ async function pickCycle(sNumber) {
     await editEntries(sNumber, currentWeekId(), 'ded', [entryKey(abs)], () => null);
     toast('Absence removed for ' + first + '.'); render(); return;
   }
-  if (!state.tPicked.includes(sNumber)) { togglePick(sNumber, true); return; }
-  await logAbsence(sNumber, true);
+  togglePick(sNumber, !state.tPicked.includes(sNumber)); // tick / untick only — absences come from the grey A button or a swipe
 }
 /** Record the student as absent today (no question — the Undo button on top takes it back). */
 async function logAbsence(sNumber, wasPicked) {
@@ -3967,7 +3968,7 @@ function tkPanel() {
 }
 
 /* ---------- New version check (live site): a page left open from before an update reloads itself when idle, so nobody keeps saving with old code ---------- */
-const APP_BUILD = '2026-12-23a';
+const APP_BUILD = '2026-12-23b';
 setInterval(() => {
   if (!window.netlifyAuth || document.hidden) return;
   fetch('/?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -7523,7 +7524,7 @@ Object.assign(AR, {
   'Letter preview': 'معاينة الخطاب', 'Print / Save as PDF': 'طباعة / حفظ PDF', 'Back': 'رجوع',
   "Today's Log": 'سجل اليوم', 'Flags': 'ملاحظات', 'Absences': 'الغياب', 'Flags first': 'الملاحظات أولًا', 'Absences first': 'الغياب أولًا', 'Skills first': 'المهارات أولًا',
   '✓ Excuse Absence': '✓ قبول العذر',
-  'Tick once': 'ضع علامة مرة واحدة', 'Tick twice': 'ضع علامة مرتين',
+  'Tick once': 'ضع علامة مرة واحدة', 'Tick twice': 'ضع علامة مرتين', 'Absent:': 'غياب:', 'tick the students and press the grey': 'ضع علامة على الطلاب واضغط زر', 'button (on a phone you can also swipe the name to the right; on a laptop use the': 'الرمادي (في الهاتف يمكنك أيضًا سحب الاسم إلى اليمين، وفي الحاسوب استخدم علامة', 'tab).': ').', 'Absent': 'غائب',
   'to select several students, then press a deduction or skill button for all of them (the ticks clear afterwards).': 'لاختيار عدة طلاب، ثم اضغط زر الخصم أو المهارة لهم جميعًا (تُزال العلامات بعد ذلك).',
   'to record a student as absent.': 'لتسجيل الطالب غائبًا.', 'Done': 'تم',
   'Ticks cleared. Add a note, tap the same button again to undo, or tick new students.': 'أُزيلت العلامات. أضف ملاحظة، أو اضغط الزر نفسه مرة أخرى للتراجع، أو اختر طلابًا جددًا.',
